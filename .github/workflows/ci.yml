@@ -24,6 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - name: Check migrations match the schema
+        run: npm run db:check
 
   test:
     name: Tests
