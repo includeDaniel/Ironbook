@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DatabaseProvider } from '@/db/database-provider';
+import { seedExerciseLibrary } from '@/features/exercises/data/seed';
 import { colors, fontAssets } from '@/theme';
 
 // Keep the native splash screen up until the fonts load. It is the loading state.
@@ -24,7 +25,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <DatabaseProvider>
+    <DatabaseProvider onReady={seedExerciseLibrary}>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
