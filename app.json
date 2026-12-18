@@ -38,6 +38,14 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "updates": {
+      "url": "https://u.expo.dev/437010bf-9d5d-45f6-9ba8-9fee7df6a1c9"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "437010bf-9d5d-45f6-9ba8-9fee7df6a1c9"
+      }
     }
   }
 }
