@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Search } from 'lucide-react-native';
+import { Search } from '@/components/icons';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 
