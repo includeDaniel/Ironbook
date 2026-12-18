@@ -14,7 +14,12 @@ import { ExerciseRow } from './exercise-row';
 import { MuscleGroupTabs } from './muscle-group-tabs';
 import { useExercises } from './use-exercises';
 
-export function ExerciseLibraryScreen() {
+export interface ExerciseLibraryScreenProps {
+  /** When set, the screen works as a picker: tapping an exercise calls this instead of opening it. */
+  onPick?: (exercise: Exercise) => void;
+}
+
+export function ExerciseLibraryScreen({ onPick }: ExerciseLibraryScreenProps = {}) {
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState<MuscleGroupId | null>(null);
   const exercises = useExercises({
@@ -22,14 +27,18 @@ export function ExerciseLibraryScreen() {
     primaryMuscles: group ? musclesForGroup(group) : undefined,
   });
 
-  const openExercise = useCallback((exercise: Exercise) => {
-    router.push({ pathname: '/exercises/[id]', params: { id: exercise.id } });
-  }, []);
+  const openExercise = useCallback(
+    (exercise: Exercise) => {
+      if (onPick) onPick(exercise);
+      else router.push({ pathname: '/exercises/[id]', params: { id: exercise.id } });
+    },
+    [onPick],
+  );
 
   return (
     <Screen style={styles.screen}>
       <ScreenHeader
-        title="Exercícios"
+        title={onPick ? 'Adicionar exercício' : 'Exercícios'}
         subtitle={`${exercises.length} exercícios`}
         showBack={router.canGoBack()}
       />
@@ -51,7 +60,9 @@ export function ExerciseLibraryScreen() {
       <FlatList
         data={exercises}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ExerciseRow exercise={item} onPress={openExercise} />}
+        renderItem={({ item }) => (
+          <ExerciseRow exercise={item} onPress={openExercise} mode={onPick ? 'pick' : 'open'} />
+        )}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.list}
