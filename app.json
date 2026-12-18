@@ -2,6 +2,7 @@
   "expo": {
     "name": "Ironbook",
     "slug": "ironbook",
+    "platforms": ["ios", "android"],
     "owner": "danxzs-team",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -19,10 +20,6 @@
     "android": {
       "package": "com.includedaniel.ironbook",
       "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
