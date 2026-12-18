@@ -1,0 +1,27 @@
+name: EAS
+description: Instala o EAS CLI autenticado e garante que o app esteja vinculado ao projeto EAS.
+inputs:
+  token:
+    description: EXPO_TOKEN
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: expo/expo-github-action@v9
+      with:
+        eas-version: latest
+        packager: npm
+        token: ${{ inputs.token }}
+    # Enquanto o projectId não estiver commitado no app.json, vincula o app ao
+    # projeto EAS da conta (cria na primeira vez) e configura o EAS Update.
+    - name: Vincular projeto EAS
+      shell: bash
+      run: |
+        if node -e 'process.exit(require("./app.json").expo.extra?.eas?.projectId ? 0 : 1)'; then
+          echo "Projeto EAS já configurado."
+        else
+          eas init --non-interactive --force
+          eas update:configure --non-interactive
+          echo "::notice title=Commitar no app.json::projectId=$(node -p 'require("./app.json").expo.extra.eas.projectId')"
+          git --no-pager diff -- app.json eas.json
+        fi
