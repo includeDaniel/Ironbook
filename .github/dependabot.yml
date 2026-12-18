@@ -16,6 +16,13 @@ updates:
       - dependency-name: 'react-native-*'
       - dependency-name: 'jest-expo'
       - dependency-name: 'eslint-config-expo'
+      # TypeScript and ESLint majors must match what the Expo SDK supports.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:
       dev-dependencies:
         dependency-type: development
