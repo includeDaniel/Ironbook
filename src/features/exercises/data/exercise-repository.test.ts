@@ -50,8 +50,10 @@ describe('exercise repository', () => {
     const { repository } = setup();
 
     expect(repository.list({ search: 'supino' }).map((e) => e.name)).toEqual(['Supino reto']);
-    expect(repository.list({ primaryMuscle: 'chest' })).toHaveLength(2);
-    expect(repository.list({ primaryMuscle: 'chest', equipment: 'barbell' })).toHaveLength(1);
+    expect(repository.list({ search: 'flexao' }).map((e) => e.name)).toEqual(['Flexão de braço']);
+    expect(repository.list({ primaryMuscles: ['chest'] })).toHaveLength(2);
+    expect(repository.list({ primaryMuscles: ['chest', 'quadriceps'] })).toHaveLength(3);
+    expect(repository.list({ primaryMuscles: ['chest'], equipment: 'barbell' })).toHaveLength(1);
   });
 
   it('hides soft-deleted exercises', () => {

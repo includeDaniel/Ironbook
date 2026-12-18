@@ -1,11 +1,14 @@
-import { and, asc, eq, isNull, like } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 
 import { exercises, type Exercise, type NewExercise } from '@/db/schema';
 import type { Database } from '@/db/types';
 
+import { matchesSearch } from '../domain/search';
+
 export interface ExerciseFilter {
+  /** Accent- and case-insensitive match on the name. */
   search?: string;
-  primaryMuscle?: string;
+  primaryMuscles?: readonly string[];
   equipment?: string;
 }
 
@@ -13,16 +16,20 @@ export function createExerciseRepository(db: Database) {
   return {
     list(filter: ExerciseFilter = {}): Exercise[] {
       const conditions = [isNull(exercises.deletedAt)];
-      if (filter.search) conditions.push(like(exercises.name, `%${filter.search.trim()}%`));
-      if (filter.primaryMuscle) conditions.push(eq(exercises.primaryMuscle, filter.primaryMuscle));
+      if (filter.primaryMuscles?.length) {
+        conditions.push(inArray(exercises.primaryMuscle, [...filter.primaryMuscles]));
+      }
       if (filter.equipment) conditions.push(eq(exercises.equipment, filter.equipment));
 
-      return db
+      const rows = db
         .select()
         .from(exercises)
         .where(and(...conditions))
         .orderBy(asc(exercises.name))
         .all();
+      // Filtered in JS: SQLite's LIKE can't ignore accents. The library is small.
+      const { search } = filter;
+      return search ? rows.filter((row) => matchesSearch(row.name, search)) : rows;
     },
 
     getById(id: string): Exercise | undefined {

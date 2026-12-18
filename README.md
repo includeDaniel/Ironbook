@@ -67,3 +67,13 @@ git push --follow-tags
 ```
 
 Also bump `version` in `app.json` when the change needs a new binary (`runtimeVersion` follows the app version).
+
+## Exercise library
+
+The app ships with 100 exercises from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain), pinned to a commit. The curated list and Portuguese names live in `scripts/curated-exercises.json`. To regenerate the bundled seed after editing it:
+
+```bash
+node scripts/build-exercise-seed.mjs
+```
+
+The seed is applied on every app start (upsert by `source_id`), so changes reach existing installs without touching custom exercises. Exercise images are loaded from GitHub and cached on the device.
