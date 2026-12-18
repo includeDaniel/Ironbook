@@ -1,0 +1,50 @@
+name: Release produção
+
+# Uma tag vX.Y.Z gera o build de produção. O ambiente "production" exige
+# aprovação manual (configurada em Settings > Environments).
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plataforma do build
+        type: choice
+        options: [android, ios, all]
+        default: android
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: EAS Build (produção)
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/eas
+        with:
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Disparar build
+        # iOS só depois de configurar a conta Apple; por padrão só Android.
+        run: >
+          eas build --non-interactive --no-wait
+          --profile production
+          --platform ${{ inputs.platform || 'android' }}
+      - name: Criar GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" --generate-notes --verify-tag
