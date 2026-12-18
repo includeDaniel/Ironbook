@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Ironbook",
+    "slug": "ironbook",
+    "owner": "danxzs-team",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "ironbook",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0E0E10",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "ios": {
+      "bundleIdentifier": "com.includedaniel.ironbook",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.includedaniel.ironbook",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0E0E10",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "updates": {
+      "url": "https://u.expo.dev/437010bf-9d5d-45f6-9ba8-9fee7df6a1c9"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "437010bf-9d5d-45f6-9ba8-9fee7df6a1c9"
+      }
+    }
+  }
+}

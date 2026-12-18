@@ -1,0 +1,37 @@
+name: Deploy staging
+
+# Every merge to main publishes an EAS Update to the "staging" channel.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: EAS Update (staging)
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/eas
+        with:
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Publish update
+        run: >
+          eas update --non-interactive
+          --channel staging
+          --message "${{ github.event.head_commit.message || 'Manual deploy' }}"

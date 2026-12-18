@@ -1,0 +1,47 @@
+name: Preview
+
+# Publishes an EAS Update per PR and comments a QR code to open it in Expo Go.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  update:
+    name: EAS Update (preview)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Without the secret (e.g. fork or Dependabot PRs) the preview is skipped without failing.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Check EXPO_TOKEN
+        id: token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::EXPO_TOKEN secret is not set. Skipping preview."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.token.outputs.available == 'true'
+      - uses: ./.github/actions/setup
+        if: steps.token.outputs.available == 'true'
+      - uses: ./.github/actions/eas
+        if: steps.token.outputs.available == 'true'
+        with:
+          token: ${{ secrets.EXPO_TOKEN }}
+      - uses: expo/expo-github-action/preview@v9
+        if: steps.token.outputs.available == 'true'
+        with:
+          qr-target: expo-go
+          command: eas update --auto --non-interactive --branch pr-${{ github.event.pull_request.number }}
