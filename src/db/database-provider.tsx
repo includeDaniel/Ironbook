@@ -1,8 +1,9 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import type { PropsWithChildren } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme/colors';
+import { AppText } from '@/components/app-text';
+import { colors, spacing } from '@/theme';
 
 import migrations from '../../drizzle/migrations';
 import { db } from './client';
@@ -14,8 +15,10 @@ export function DatabaseProvider({ children }: PropsWithChildren) {
   if (error) {
     return (
       <View style={styles.container}>
-        <Text style={styles.error}>Não foi possível abrir o banco de dados.</Text>
-        <Text style={styles.detail}>{error.message}</Text>
+        <AppText style={styles.centered}>Não foi possível abrir o banco de dados.</AppText>
+        <AppText variant="caption" tone="secondary" style={styles.centered}>
+          {error.message}
+        </AppText>
       </View>
     );
   }
@@ -23,7 +26,7 @@ export function DatabaseProvider({ children }: PropsWithChildren) {
   if (!success) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator color={colors.accent} />
+        <ActivityIndicator color={colors.accent.default} />
       </View>
     );
   }
@@ -36,10 +39,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    padding: 24,
-    backgroundColor: colors.background,
+    gap: spacing.sm,
+    padding: spacing.xl,
+    backgroundColor: colors.bg.app,
   },
-  error: { color: colors.text, fontSize: 16, fontWeight: '600', textAlign: 'center' },
-  detail: { color: colors.textMuted, fontSize: 13, textAlign: 'center' },
+  centered: { textAlign: 'center' },
 });
