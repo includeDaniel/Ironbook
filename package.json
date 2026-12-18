@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "drizzle-orm": "^0.45.4",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.1",
     "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
@@ -27,8 +30,12 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@testing-library/react-native": "^14.1.1",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "babel-plugin-inline-import": "^3.0.0",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.2.0",
@@ -55,7 +62,9 @@
     "test:ci": "jest --ci --coverage",
     "doctor": "expo-doctor",
     "validate": "npm run typecheck && npm run lint && npm run format:check && npm run test:ci",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit generate && git diff --exit-code -- drizzle && test -z \"$(git status --porcelain -- drizzle)\""
   },
   "private": true,
   "jest": {
@@ -63,7 +72,8 @@
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
       "!src/**/*.d.ts",
-      "!src/app/**"
+      "!src/app/**",
+      "!src/db/testing.ts"
     ],
     "coverageReporters": [
       "text-summary",
