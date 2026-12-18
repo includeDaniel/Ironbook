@@ -1,6 +1,6 @@
 name: Preview
 
-# Publica um EAS Update por PR e comenta o QR code para abrir no Expo Go.
+# Publishes an EAS Update per PR and comments a QR code to open it in Expo Go.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -18,16 +18,16 @@ jobs:
     name: EAS Update (preview)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Sem o secret (ex.: PRs de forks ou Dependabot), o preview é pulado sem falhar.
+    # Without the secret (e.g. fork or Dependabot PRs) the preview is skipped without failing.
     if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
-      - name: Verificar EXPO_TOKEN
+      - name: Check EXPO_TOKEN
         id: token
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "::warning::Secret EXPO_TOKEN não configurado. Preview pulado."
+            echo "::warning::EXPO_TOKEN secret is not set. Skipping preview."
             echo "available=false" >> "$GITHUB_OUTPUT"
           else
             echo "available=true" >> "$GITHUB_OUTPUT"

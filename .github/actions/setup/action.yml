@@ -1,5 +1,5 @@
 name: Setup
-description: Instala Node e as dependências do projeto com cache.
+description: Sets up Node and installs dependencies with cache.
 runs:
   using: composite
   steps:
@@ -7,6 +7,6 @@ runs:
       with:
         node-version-file: .nvmrc
         cache: npm
-    - name: Instalar dependências
+    - name: Install dependencies
       shell: bash
       run: npm ci

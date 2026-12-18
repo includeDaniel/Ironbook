@@ -1,6 +1,6 @@
 /**
- * Tokens de cor provisórios (tema escuro). O tema completo, com os tokens do Figma
- * e o modo claro, entra no PR de design.
+ * Temporary color tokens (dark theme). The full theme, with the Figma tokens
+ * and the light mode, lands in the design PR.
  */
 export const colors = {
   background: '#0E0E10',

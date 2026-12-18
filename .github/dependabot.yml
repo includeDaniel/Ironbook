@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    # Pacotes do Expo são atualizados juntos, via `npx expo install --fix`, a cada SDK.
+    # Expo packages are upgraded together with `npx expo install --fix` on each SDK bump.
     ignore:
       - dependency-name: 'expo'
       - dependency-name: 'expo-*'

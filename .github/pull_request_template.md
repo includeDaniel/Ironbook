@@ -1,10 +1,10 @@
-## O que muda
+## What changes
 
-## Como testar
+## How to test
 
-- [ ] Abri o preview no Expo Go (QR code no comentário do PR)
+- [ ] Opened the preview in Expo Go (QR code in the PR comment)
 
 ## Checklist
 
-- [ ] Título no formato Conventional Commits (`feat:`, `fix:`, `chore:`...)
-- [ ] Testes adicionados ou atualizados
+- [ ] Title follows Conventional Commits (`feat:`, `fix:`, `chore:`...)
+- [ ] Tests added or updated

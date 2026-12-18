@@ -1,7 +1,7 @@
 import { bestEstimatedOneRepMax, estimatedOneRepMax, totalVolume } from './metrics';
 
 describe('totalVolume', () => {
-  it('soma peso × repetições das séries de trabalho', () => {
+  it('sums weight × reps of work sets', () => {
     expect(
       totalVolume([
         { weightKg: 100, reps: 5 },
@@ -10,7 +10,7 @@ describe('totalVolume', () => {
     ).toBe(1300);
   });
 
-  it('ignora aquecimento e séries sem repetições', () => {
+  it('ignores warm-up sets and sets without reps', () => {
     expect(
       totalVolume([
         { weightKg: 40, reps: 10, isWarmup: true },
@@ -20,27 +20,27 @@ describe('totalVolume', () => {
     ).toBe(480);
   });
 
-  it('retorna 0 sem séries', () => {
+  it('returns 0 for no sets', () => {
     expect(totalVolume([])).toBe(0);
   });
 });
 
 describe('estimatedOneRepMax', () => {
-  it('usa a fórmula de Epley', () => {
+  it('uses the Epley formula', () => {
     expect(estimatedOneRepMax({ weightKg: 100, reps: 10 })).toBeCloseTo(133.33, 2);
   });
 
-  it('com 1 repetição retorna o próprio peso', () => {
+  it('returns the weight itself for a single rep', () => {
     expect(estimatedOneRepMax({ weightKg: 120, reps: 1 })).toBe(120);
   });
 
-  it('retorna 0 para aquecimento', () => {
+  it('returns 0 for warm-up sets', () => {
     expect(estimatedOneRepMax({ weightKg: 100, reps: 5, isWarmup: true })).toBe(0);
   });
 });
 
 describe('bestEstimatedOneRepMax', () => {
-  it('escolhe a série com maior 1RM estimado', () => {
+  it('picks the set with the highest estimated 1RM', () => {
     expect(
       bestEstimatedOneRepMax([
         { weightKg: 100, reps: 5 },
