@@ -40,9 +40,10 @@ Docs: https://docs.expo.dev/eas/index.md
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
-## Convenções do Ironbook
+## Ironbook conventions
 
-- Código por feature em `src/features/<feature>/`; regras de negócio puras em `domain/`, sempre com testes.
-- Nunca coloque testes ou componentes em `src/app/` (todo arquivo ali vira rota).
-- Antes de abrir PR: `npm run validate`.
-- Commits e títulos de PR em Conventional Commits.
+- Code, comments, commits, PRs and docs are written in English. User-facing UI text is Brazilian Portuguese.
+- Feature-based code in `src/features/<feature>/`; pure business rules live in `domain/` and always have tests.
+- Never put tests or components in `src/app/` (every file there becomes a route).
+- Run `npm run validate` before opening a PR.
+- Commit messages and PR titles follow Conventional Commits.

@@ -1,8 +1,8 @@
-/** Uma série registrada numa sessão de treino. */
+/** A set logged during a workout session. */
 export interface SetEntry {
   weightKg: number;
   reps: number;
-  /** Séries de aquecimento não contam para volume nem recordes. */
+  /** Warm-up sets do not count towards volume or records. */
   isWarmup?: boolean;
 }
 
@@ -10,14 +10,14 @@ function isValidWorkSet(set: SetEntry): boolean {
   return !set.isWarmup && set.reps > 0 && set.weightKg >= 0;
 }
 
-/** Volume total (kg × reps) das séries válidas. */
+/** Total volume (kg × reps) of the valid work sets. */
 export function totalVolume(sets: readonly SetEntry[]): number {
   return sets.filter(isValidWorkSet).reduce((sum, set) => sum + set.weightKg * set.reps, 0);
 }
 
 /**
- * 1RM estimado pela fórmula de Epley: peso × (1 + reps / 30).
- * Com 1 repetição, o 1RM é o próprio peso.
+ * Estimated 1RM using the Epley formula: weight × (1 + reps / 30).
+ * For a single rep, the 1RM is the weight itself.
  */
 export function estimatedOneRepMax(set: SetEntry): number {
   if (!isValidWorkSet(set)) return 0;
@@ -25,7 +25,7 @@ export function estimatedOneRepMax(set: SetEntry): number {
   return set.weightKg * (1 + set.reps / 30);
 }
 
-/** Melhor 1RM estimado entre as séries, ou 0 se não houver série válida. */
+/** Best estimated 1RM across the sets, or 0 when there is no valid set. */
 export function bestEstimatedOneRepMax(sets: readonly SetEntry[]): number {
   return sets.reduce((best, set) => Math.max(best, estimatedOneRepMax(set)), 0);
 }

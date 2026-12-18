@@ -1,6 +1,6 @@
 name: Deploy staging
 
-# Todo merge na main publica um EAS Update no canal "staging".
+# Every merge to main publishes an EAS Update to the "staging" channel.
 on:
   push:
     branches: [main]
@@ -30,8 +30,8 @@ jobs:
       - uses: ./.github/actions/eas
         with:
           token: ${{ secrets.EXPO_TOKEN }}
-      - name: Publicar update
+      - name: Publish update
         run: >
           eas update --non-interactive
           --channel staging
-          --message "${{ github.event.head_commit.message || 'Deploy manual' }}"
+          --message "${{ github.event.head_commit.message || 'Manual deploy' }}"

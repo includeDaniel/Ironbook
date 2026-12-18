@@ -1,68 +1,69 @@
 # Ironbook
 
-Caderno de treino para celular: monte suas fichas, registre séries e repetições em cada sessão e acompanhe sua evolução com dados. No futuro, também corrida e dieta.
+A workout logbook for your phone: build your training plans, log sets and reps in every session and track your progress with data. Running and nutrition are on the roadmap.
 
 ## Stack
 
-- [Expo](https://expo.dev) (React Native) + TypeScript strict
-- Expo Router para navegação
-- SQLite + Drizzle (offline-first) — em breve
+- [Expo](https://expo.dev) (React Native) + strict TypeScript
+- Expo Router for navigation
+- SQLite + Drizzle (offline-first) — coming soon
 - Jest + React Native Testing Library
-- EAS Update e EAS Build para distribuição
+- EAS Update and EAS Build for distribution
 
-## Rodando localmente
+## Getting started
 
-Pré-requisito: Node 22+ (veja `.nvmrc`).
+Requires Node 22+ (see `.nvmrc`).
 
 ```bash
 npm install
-npm start          # abre o Metro; leia o QR code com o app Expo Go
+npm start          # starts Metro; scan the QR code with the Expo Go app
 ```
 
-| Comando             | O que faz                                 |
-| ------------------- | ----------------------------------------- |
-| `npm run typecheck` | Checagem de tipos                         |
-| `npm run lint`      | ESLint                                    |
-| `npm run format`    | Formata com Prettier                      |
-| `npm test`          | Testes                                    |
-| `npm run validate`  | Tudo o que o CI roda (exceto Expo Doctor) |
+| Command             | What it does                            |
+| ------------------- | --------------------------------------- |
+| `npm run typecheck` | Type checking                           |
+| `npm run lint`      | ESLint                                  |
+| `npm run format`    | Formats with Prettier                   |
+| `npm test`          | Runs the tests                          |
+| `npm run validate`  | Everything CI runs (except Expo Doctor) |
 
-## Estrutura
+## Project structure
 
 ```
 src/
-  app/                 rotas (Expo Router) — só telas e layouts
-  features/<feature>/  código por funcionalidade
-    domain/            regras de negócio em TS puro, com testes
-  theme/               tokens de design
+  app/                 routes (Expo Router) — screens and layouts only
+  features/<feature>/  feature-based code
+    domain/            pure TypeScript business rules, with tests
+  theme/               design tokens
 ```
 
-## Fluxo de trabalho
+## Workflow
 
-- **Trunk-based:** `main` é sempre publicável. Cada mudança nasce numa branch curta (`feat/...`, `fix/...`) e entra por PR.
-- **Commits** seguem [Conventional Commits](https://www.conventionalcommits.org/) (verificado por commitlint). PRs são integrados com squash merge.
-- **Hooks locais (Husky):** `pre-commit` roda ESLint + Prettier nos arquivos alterados; `commit-msg` valida a mensagem.
+- **Trunk-based:** `main` is always releasable. Every change starts on a short-lived branch (`feat/...`, `fix/...`) and lands through a PR.
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/) (enforced by commitlint). PRs are squash-merged.
+- **Git hooks (Husky):** `pre-commit` runs ESLint + Prettier on staged files; `commit-msg` validates the message.
+- **Language:** code, commits, PRs and docs in English; UI text in Brazilian Portuguese.
 
 ## CI/CD (GitHub Actions)
 
-| Evento               | Workflow                 | O que acontece                                                               |
-| -------------------- | ------------------------ | ---------------------------------------------------------------------------- |
-| PR aberto/atualizado | `ci.yml`                 | typecheck, lint, formatação, testes com cobertura, Expo Doctor               |
-| PR aberto/atualizado | `preview.yml`            | EAS Update no branch `pr-<n>` e comentário com QR code para abrir no Expo Go |
-| Merge na `main`      | `deploy-staging.yml`     | CI + EAS Update no canal `staging`                                           |
-| Tag `vX.Y.Z`         | `release-production.yml` | CI + aprovação manual + EAS Build de produção + GitHub Release               |
+| Trigger           | Workflow                 | What happens                                                              |
+| ----------------- | ------------------------ | ------------------------------------------------------------------------- |
+| PR opened/updated | `ci.yml`                 | Typecheck, lint, format check, tests with coverage, Expo Doctor           |
+| PR opened/updated | `preview.yml`            | EAS Update on branch `pr-<n>` and a PR comment with a QR code for Expo Go |
+| Merge to `main`   | `deploy-staging.yml`     | CI + EAS Update on the `staging` channel                                  |
+| `vX.Y.Z` tag      | `release-production.yml` | CI + manual approval + production EAS Build + GitHub Release              |
 
-### Configuração necessária no GitHub
+### Required GitHub setup
 
-1. **Secret** `EXPO_TOKEN` (Settings → Secrets and variables → Actions), criado em [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
-2. **Environments** `staging` e `production` (Settings → Environments). Em `production`, marque _Required reviewers_ para exigir aprovação antes do build.
-3. **Proteção da `main`** (Settings → Rules): exigir PR, exigir os checks do CI e permitir só squash merge.
+1. **Secret** `EXPO_TOKEN` (Settings → Secrets and variables → Actions), created at [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
+2. **Environments** `staging` and `production` (Settings → Environments). On `production`, enable _Required reviewers_ so builds wait for approval.
+3. **Protect `main`** (Settings → Rules): require a PR, require the CI checks to pass and allow squash merge only.
 
-### Publicando uma versão
+### Releasing a version
 
 ```bash
-npm version minor   # atualiza package.json e cria a tag vX.Y.Z
+npm version minor   # bumps package.json and creates the vX.Y.Z tag
 git push --follow-tags
 ```
 
-Atualize também `version` em `app.json` quando a mudança exigir um novo binário (o `runtimeVersion` segue a versão do app).
+Also bump `version` in `app.json` when the change needs a new binary (`runtimeVersion` follows the app version).
