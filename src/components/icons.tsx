@@ -34,6 +34,8 @@ function createIcon(name: string, children: React.ReactNode) {
   return Icon;
 }
 
+export const Check = createIcon('Check', <Path d="M20 6 9 17l-5-5" />);
+export const ChevronDown = createIcon('ChevronDown', <Path d="m6 9 6 6 6-6" />);
 export const ChevronLeft = createIcon('ChevronLeft', <Path d="m15 18-6-6 6-6" />);
 export const ChevronRight = createIcon('ChevronRight', <Path d="m9 18 6-6-6-6" />);
 export const Plus = createIcon(

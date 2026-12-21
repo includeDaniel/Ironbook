@@ -15,6 +15,10 @@ jest.mock('./use-routines', () => ({
     removeExercise: jest.fn(),
   },
 }));
+const mockStartWorkout = jest.fn();
+jest.mock('@/features/workouts/ui/use-start-workout', () => ({
+  useStartWorkout: () => mockStartWorkout,
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
 }));
@@ -99,5 +103,14 @@ describe('RoutineEditorScreen', () => {
     await fireEvent(input, 'endEditing');
 
     expect(routineRepository.rename).toHaveBeenCalledWith('r1', 'Peito e tríceps');
+  });
+
+  it('starts a workout from the menu', async () => {
+    await render(<RoutineEditorScreen id="r1" />);
+
+    await fireEvent.press(screen.getByLabelText('Mais opções'));
+    await fireEvent.press(screen.getByText('Iniciar treino'));
+
+    expect(mockStartWorkout).toHaveBeenCalledWith('r1');
   });
 });

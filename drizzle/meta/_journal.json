@@ -15,6 +15,13 @@
       "when": 1797879603420,
       "tag": "0001_warmup_and_prep_sets",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797881943305,
+      "tag": "0002_session_targets",
+      "breakpoints": true
     }
   ]
 }

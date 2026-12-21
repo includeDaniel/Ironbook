@@ -55,6 +55,11 @@ export const sessionExercises = sqliteTable(
       .notNull()
       .references(() => exercises.id),
     position: integer('position').notNull().default(0),
+    /** Targets copied from the routine when the session starts (null for free workouts). */
+    targetRepsMin: integer('target_reps_min'),
+    targetRepsMax: integer('target_reps_max'),
+    /** Rest between sets, copied from the routine; drives the rest timer. */
+    restSeconds: integer('rest_seconds'),
     note: text('note'),
     ...timestamps,
   },
@@ -89,3 +94,4 @@ export type StrengthSession = typeof strengthSessions.$inferSelect;
 export type SessionExercise = typeof sessionExercises.$inferSelect;
 export type ExerciseSet = typeof exerciseSets.$inferSelect;
 export type NewExerciseSet = typeof exerciseSets.$inferInsert;
+export type NewSessionExercise = typeof sessionExercises.$inferInsert;
