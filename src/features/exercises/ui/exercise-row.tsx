@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { ChevronRight } from '@/components/icons';
+import { ChevronRight, Plus } from '@/components/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -11,9 +11,11 @@ import { equipmentLabel, muscleLabel } from '../domain/labels';
 export interface ExerciseRowProps {
   exercise: Exercise;
   onPress: (exercise: Exercise) => void;
+  /** "pick" shows a plus sign, as in the Figma picker. */
+  mode?: 'open' | 'pick';
 }
 
-export function ExerciseRow({ exercise, onPress }: ExerciseRowProps) {
+export function ExerciseRow({ exercise, onPress, mode = 'open' }: ExerciseRowProps) {
   const subtitle = `${muscleLabel(exercise.primaryMuscle)} · ${equipmentLabel(exercise.equipment)}`;
   return (
     <Pressable
@@ -39,7 +41,11 @@ export function ExerciseRow({ exercise, onPress }: ExerciseRowProps) {
           {subtitle}
         </AppText>
       </View>
-      <ChevronRight color={colors.text.muted} size={18} strokeWidth={1.75} />
+      {mode === 'pick' ? (
+        <Plus color={colors.text.secondary} size={20} />
+      ) : (
+        <ChevronRight color={colors.text.muted} size={18} />
+      )}
     </Pressable>
   );
 }
