@@ -1,17 +1,35 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import { DatabaseProvider } from '@/db/database-provider';
-import { colors } from '@/theme/colors';
+import { colors, fontAssets } from '@/theme';
+
+// Keep the native splash screen up until the fonts load. It is the loading state.
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  // On a font error, continue with the system font instead of blocking the app.
+  const ready = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  // Nothing to render yet: the splash screen is still covering the app, so a
+  // loading indicator here would never be seen.
+  if (!ready) return null;
+
   return (
     <DatabaseProvider>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: { backgroundColor: colors.bg.app },
         }}
       />
     </DatabaseProvider>
