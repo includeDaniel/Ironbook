@@ -15,9 +15,17 @@ export interface ScreenHeaderProps {
   showBack?: boolean;
   /** Icon button on the right, e.g. "+" to create something. */
   action?: { label: string; icon: ReactNode; onPress: () => void };
+  /** Any element on the right, e.g. the keyboard's "Concluir". Wins over `action`. */
+  right?: ReactNode;
 }
 
-export function ScreenHeader({ title, subtitle, showBack = false, action }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  subtitle,
+  showBack = false,
+  action,
+  right,
+}: ScreenHeaderProps) {
   return (
     <View style={styles.container}>
       {showBack && (
@@ -41,16 +49,20 @@ export function ScreenHeader({ title, subtitle, showBack = false, action }: Scre
           </AppText>
         ) : null}
       </View>
-      {action && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
-          hitSlop={12}
-          onPress={action.onPress}
-          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-        >
-          {action.icon}
-        </Pressable>
+      {right ? (
+        <View style={styles.action}>{right}</View>
+      ) : (
+        action && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={action.label}
+            hitSlop={12}
+            onPress={action.onPress}
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+          >
+            {action.icon}
+          </Pressable>
+        )
       )}
     </View>
   );

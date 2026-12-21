@@ -73,9 +73,10 @@ src/
     testing.ts          in-memory database for tests
     types.ts            driver-agnostic Database type
   features/
-    workouts/domain/    metrics (volume, estimated 1RM)
-    exercises/          library (data, domain, ui), PR 7
-    routines/           Fichas (data, domain, ui), PR 8
+    home/               Início: next workout and this week
+    workouts/           live workout and summary (data, domain, ui)
+    exercises/          library and custom exercises (data, domain, ui)
+    routines/           Fichas (data, domain, ui)
   lib/                  small utilities (ids, polyfills)
   theme/                design tokens
 drizzle/                generated SQL migrations

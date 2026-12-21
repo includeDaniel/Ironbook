@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-na
 
 import { Button } from '@/components/button';
 import { ChipGroup } from '@/components/chip-group';
+import { KeyboardDoneButton, useKeyboardVisible } from '@/components/keyboard';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 import { TextField } from '@/components/text-field';
@@ -39,6 +40,7 @@ export function ExerciseFormScreen({
   const [values, setValues] = useState(initialValues);
   // Errors show only after the first save attempt, then follow each change.
   const [errors, setErrors] = useState<ExerciseFormErrors | null>(null);
+  const keyboardVisible = useKeyboardVisible();
 
   const update = (patch: Partial<ExerciseFormValues>) => {
     const next = { ...values, ...patch };
@@ -61,9 +63,14 @@ export function ExerciseFormScreen({
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-          <ScreenHeader title={title} showBack />
+          <ScreenHeader
+            title={title}
+            showBack
+            right={keyboardVisible ? <KeyboardDoneButton /> : undefined}
+          />
           <TextField
             label="Nome"
             value={values.name}

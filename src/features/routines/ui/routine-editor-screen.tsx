@@ -14,6 +14,8 @@ import type { RoutineExerciseWithExercise } from '../data/routine-repository';
 import { formatTargets } from '../domain/targets';
 import { exerciseCountLabel } from './routine-row';
 import { TargetsSheet } from './targets-sheet';
+import { useStartWorkout } from '@/features/workouts/ui/use-start-workout';
+
 import { routineRepository, useRoutine } from './use-routines';
 
 export function RoutineEditorScreen({ id }: { id: string }) {
@@ -21,6 +23,7 @@ export function RoutineEditorScreen({ id }: { id: string }) {
   const [name, setName] = useState(routine?.name ?? '');
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const startWorkout = useStartWorkout();
 
   if (!routine) {
     return (
@@ -152,6 +155,11 @@ export function RoutineEditorScreen({ id }: { id: string }) {
       <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} title={routine.name}>
         <ActionList
           actions={[
+            {
+              label: 'Iniciar treino',
+              disabled: items.length === 0,
+              onPress: () => runMenuAction(() => startWorkout(routine.id)),
+            },
             {
               label: 'Duplicar',
               onPress: () =>

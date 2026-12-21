@@ -1,5 +1,3 @@
-import { ComingSoon } from '@/components/coming-soon';
+import { HistoryScreen } from '@/features/history/ui/history-screen';
 
-export default function HistoryRoute() {
-  return <ComingSoon title="Histórico" description="Seus treinos aparecem aqui em breve." />;
-}
+export default HistoryScreen;

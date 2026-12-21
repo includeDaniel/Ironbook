@@ -73,6 +73,9 @@ erDiagram
         text session_id FK
         text exercise_id FK
         integer position
+        integer target_reps_min "copied from the routine"
+        integer target_reps_max "copied from the routine"
+        integer rest_seconds "copied from the routine"
         text note
     }
 
@@ -132,6 +135,7 @@ flowchart LR
 - **Plan vs. log.** Routines (`routine`, `routine_exercise`) describe the plan. Sessions copy what was actually done into their own tables, so editing or deleting a routine never changes past workouts.
 - **`activity` is the root of every workout.** A strength workout is an `activity` plus a `strength_session`. Running (phase 3) will add a `run_session` linked to the same `activity`, so history and calendars show both kinds together. Nutrition (phase 4) will live in separate tables, joined to training only by date.
 - **Warm-up, preparation and working sets.** A routine plans each exercise as `warmup_sets` light warm-up sets, then `prep_sets` preparation (feeder) sets approaching the working weight, then `target_sets` working sets with the rep range and rest. In a session every set is an `exercise_set` row whose `type` says which kind it is.
+- **A workout's life cycle.** Starting a workout inserts the `activity` with `started_at` and no `ended_at`, then one `session_exercise` per routine exercise (with its rep target and rest copied over) and its planned `exercise_set` rows, prefilled with what was done last time. Every change is written immediately, so closing the app loses nothing, and the workout without `ended_at` is the one in progress (only one at a time). Saving sets `ended_at` and the note, deletes the sets that were not done, and stores new personal records. Discarding deletes the `activity`, which cascades to everything below it.
 - **Metrics are computed, not stored.** Volume, estimated 1RM and weekly sets come from `exercise_set`, counting only working sets (`normal`, `drop`, `failure`), never `warmup` or `preparation`. Personal records are the exception: they are stored in `personal_record` when a session is saved, so they load fast.
 
 ## Conventions

@@ -4,30 +4,42 @@ import { useCallback } from 'react';
 import type { Exercise } from '@/db/schema';
 import { ExerciseLibraryScreen } from '@/features/exercises/ui/exercise-library-screen';
 import { routineRepository } from '@/features/routines/ui/use-routines';
+import { sessionRepository } from '@/features/workouts/ui/use-sessions';
 
-/** Browses the library, or picks an exercise for a routine when `pickFor` is set. */
+/**
+ * Browses the library, or picks an exercise: for a routine when `pickFor` is set,
+ * for a workout in progress when `pickForSession` is set.
+ */
 export default function ExercisesRoute() {
-  const { pickFor } = useLocalSearchParams<{ pickFor?: string }>();
+  const { pickFor, pickForSession } = useLocalSearchParams<{
+    pickFor?: string;
+    pickForSession?: string;
+  }>();
+  const picking = Boolean(pickFor || pickForSession);
 
-  const addToRoutine = useCallback(
+  const addPicked = useCallback(
     (exercise: Exercise) => {
-      if (!pickFor) return;
-      routineRepository.addExercise(pickFor, exercise.id);
+      if (pickFor) routineRepository.addExercise(pickFor, exercise.id);
+      else if (pickForSession) sessionRepository.addExercise(pickForSession, exercise.id);
       router.back();
     },
-    [pickFor],
+    [pickFor, pickForSession],
   );
 
   const createExercise = useCallback(
     (name: string) =>
       router.push({
         pathname: '/exercises/new',
-        params: { ...(name ? { name } : {}), ...(pickFor ? { pickFor } : {}) },
+        params: {
+          ...(name ? { name } : {}),
+          ...(pickFor ? { pickFor } : {}),
+          ...(pickForSession ? { pickForSession } : {}),
+        },
       }),
-    [pickFor],
+    [pickFor, pickForSession],
   );
 
   return (
-    <ExerciseLibraryScreen onPick={pickFor ? addToRoutine : undefined} onCreate={createExercise} />
+    <ExerciseLibraryScreen onPick={picking ? addPicked : undefined} onCreate={createExercise} />
   );
 }
