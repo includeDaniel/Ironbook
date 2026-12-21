@@ -10,6 +10,10 @@ A workout logbook for your phone: build your training plans, log sets and reps i
 - Jest + React Native Testing Library
 - EAS Update and EAS Build for distribution
 
+## Documentation
+
+Architecture and database diagrams live in [`docs/`](./docs/README.md).
+
 ## Getting started
 
 Requires Node 22+ (see `.nvmrc`).
