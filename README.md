@@ -81,3 +81,5 @@ node scripts/build-exercise-seed.mjs
 ```
 
 The seed is applied on every app start (upsert by `source_id`), so changes reach existing installs without touching custom exercises. Exercise images are loaded from GitHub and cached on the device.
+
+Users can also create their own exercises (`is_custom = 1`, no `source_id`) from the library's "+" button or from an empty search. Only custom exercises can be edited or deleted; deleting one also removes it from routines, while past sessions keep it.

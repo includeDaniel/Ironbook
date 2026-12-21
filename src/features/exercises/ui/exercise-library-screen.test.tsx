@@ -76,4 +76,17 @@ describe('ExerciseLibraryScreen', () => {
       params: { id: 'squat' },
     });
   });
+
+  it('creates an exercise from the header or from an empty search', async () => {
+    const onCreate = jest.fn();
+    await render(<ExerciseLibraryScreen onCreate={onCreate} />);
+
+    await fireEvent.press(screen.getByLabelText('Criar exercício'));
+    expect(onCreate).toHaveBeenLastCalledWith('');
+
+    mockUseExercises.mockReturnValue([]);
+    await fireEvent.changeText(screen.getByPlaceholderText('Buscar exercício'), ' Remada T ');
+    await fireEvent.press(screen.getByText('Criar “Remada T”'));
+    expect(onCreate).toHaveBeenLastCalledWith('Remada T');
+  });
 });

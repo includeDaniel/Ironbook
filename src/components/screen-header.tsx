@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
-import { ChevronLeft } from './icons';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+
+import { ChevronLeft } from './icons';
 
 import { colors, spacing } from '@/theme';
 
@@ -11,9 +13,11 @@ export interface ScreenHeaderProps {
   subtitle?: string;
   /** Shows a back button that pops the current route. */
   showBack?: boolean;
+  /** Icon button on the right, e.g. "+" to create something. */
+  action?: { label: string; icon: ReactNode; onPress: () => void };
 }
 
-export function ScreenHeader({ title, subtitle, showBack = false }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, showBack = false, action }: ScreenHeaderProps) {
   return (
     <View style={styles.container}>
       {showBack && (
@@ -37,6 +41,17 @@ export function ScreenHeader({ title, subtitle, showBack = false }: ScreenHeader
           </AppText>
         ) : null}
       </View>
+      {action && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={action.label}
+          hitSlop={12}
+          onPress={action.onPress}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        >
+          {action.icon}
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -45,4 +60,6 @@ const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   back: { paddingTop: 6, marginLeft: -4 },
   titles: { flex: 1, gap: 2 },
+  action: { paddingTop: 6 },
+  pressed: { opacity: 0.6 },
 });
