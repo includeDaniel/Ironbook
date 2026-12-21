@@ -25,6 +25,11 @@ export const routineExercises = sqliteTable(
       .notNull()
       .references(() => exercises.id),
     position: integer('position').notNull().default(0),
+    /** Warm-up sets done before the preparation and working sets. */
+    warmupSets: integer('warmup_sets').notNull().default(0),
+    /** Preparation (feeder) sets approaching the working weight. */
+    prepSets: integer('prep_sets').notNull().default(0),
+    /** Working sets. */
     targetSets: integer('target_sets').notNull().default(3),
     repsMin: integer('reps_min'),
     repsMax: integer('reps_max'),

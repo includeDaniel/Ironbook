@@ -7,8 +7,16 @@ import { routines } from './routines';
 export const ACTIVITY_TYPES = ['strength'] as const; // 'run' comes in phase 3
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
-export const SET_TYPES = ['warmup', 'normal', 'drop', 'failure'] as const;
+/**
+ * - warmup: light sets to warm up the muscles and joints.
+ * - preparation: few reps approaching the working weight (feeder sets).
+ * - normal, drop, failure: working sets.
+ */
+export const SET_TYPES = ['warmup', 'preparation', 'normal', 'drop', 'failure'] as const;
 export type SetType = (typeof SET_TYPES)[number];
+
+/** Warm-up and preparation sets do not count towards volume or records. */
+export const NON_WORKING_SET_TYPES: readonly SetType[] = ['warmup', 'preparation'];
 
 /** Root of every logged activity (strength now, running later). */
 export const activities = sqliteTable(

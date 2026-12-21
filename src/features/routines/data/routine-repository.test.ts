@@ -1,6 +1,7 @@
 import { createTestDatabase } from '@/db/testing';
 import { createExerciseRepository } from '@/features/exercises/data/exercise-repository';
 
+import { DEFAULT_TARGETS } from '../domain/targets';
 import { createRoutineRepository } from './routine-repository';
 
 function setup() {
@@ -34,6 +35,8 @@ describe('routine repository', () => {
     const loaded = routines.get(routine.id);
     expect(loaded?.exercises.map((i) => i.exercise.name)).toEqual(['Supino reto', 'Crucifixo']);
     expect(loaded?.exercises[0]).toMatchObject({
+      warmupSets: 0,
+      prepSets: 0,
       targetSets: 3,
       repsMin: 8,
       repsMax: 12,
@@ -47,9 +50,18 @@ describe('routine repository', () => {
     const routine = routines.create();
     const item = routines.addExercise(routine.id, bench.id);
 
-    routines.updateTargets(item.id, { targetSets: 4, repsMin: 12, repsMax: 6, restSeconds: 120 });
+    routines.updateTargets(item.id, {
+      warmupSets: 2,
+      prepSets: 1,
+      targetSets: 4,
+      repsMin: 12,
+      repsMax: 6,
+      restSeconds: 120,
+    });
 
     expect(routines.get(routine.id)?.exercises[0]).toMatchObject({
+      warmupSets: 2,
+      prepSets: 1,
       targetSets: 4,
       repsMin: 6,
       repsMax: 12,
@@ -84,11 +96,13 @@ describe('routine repository', () => {
   it('archives, duplicates and deletes routines', () => {
     const { routines, bench } = setup();
     const a = routines.create();
-    routines.addExercise(a.id, bench.id);
+    const item = routines.addExercise(a.id, bench.id);
+    routines.updateTargets(item.id, { ...DEFAULT_TARGETS, warmupSets: 2, prepSets: 1 });
 
     const copy = routines.duplicate(a.id);
     expect(copy?.name).toBe('Treino A (cópia)');
     expect(routines.get(copy!.id)?.exercises).toHaveLength(1);
+    expect(routines.get(copy!.id)?.exercises[0]).toMatchObject({ warmupSets: 2, prepSets: 1 });
 
     routines.setArchived(a.id, true);
     expect(routines.list().map((r) => r.name)).toEqual(['Treino A (cópia)']);

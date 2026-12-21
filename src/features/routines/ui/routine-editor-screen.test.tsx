@@ -41,6 +41,8 @@ const routine: RoutineWithExercises = {
       routineId: 'r1',
       exerciseId: 'bench',
       position: 0,
+      warmupSets: 0,
+      prepSets: 0,
       targetSets: 4,
       repsMin: 8,
       repsMax: 12,
@@ -72,11 +74,16 @@ describe('RoutineEditorScreen', () => {
     await render(<RoutineEditorScreen id="r1" />);
 
     await fireEvent.press(screen.getByText('Supino reto com barra'));
-    await fireEvent.press(screen.getByLabelText('Aumentar séries'));
+    await fireEvent.press(screen.getByLabelText('Aumentar aquecimento'));
+    await fireEvent.press(screen.getByLabelText('Aumentar aquecimento'));
+    await fireEvent.press(screen.getByLabelText('Aumentar preparação'));
+    await fireEvent.press(screen.getByLabelText('Aumentar séries válidas'));
     await fireEvent.press(screen.getByLabelText('Diminuir descanso'));
     await fireEvent.press(screen.getByText('Salvar'));
 
     expect(routineRepository.updateTargets).toHaveBeenCalledWith('item1', {
+      warmupSets: 2,
+      prepSets: 1,
       targetSets: 5,
       repsMin: 8,
       repsMax: 12,
