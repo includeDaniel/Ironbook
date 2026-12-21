@@ -21,7 +21,8 @@ export interface SetRowProps {
   onChange: (patch: SetPatch) => void;
   /** Called when the set is marked done, to start the rest timer. */
   onComplete: () => void;
-  onLongPress: () => void;
+  /** Opens the set's options (type, remove). From the set number or a long press. */
+  onOpenMenu: () => void;
 }
 
 const toText = (value: number | null | undefined, format: (n: number) => string = String) =>
@@ -36,7 +37,7 @@ export function SetRow({
   targetReps,
   onChange,
   onComplete,
-  onLongPress,
+  onOpenMenu,
 }: SetRowProps) {
   const isTime = measurementType === 'time';
   const countOf = (s: { reps: number | null; durationSeconds?: number | null } | undefined) =>
@@ -86,15 +87,19 @@ export function SetRow({
   const countPlaceholder = toText(countOf(previous) ?? (isTime ? null : targetReps));
 
   return (
-    <Pressable
-      onLongPress={onLongPress}
-      delayLongPress={350}
-      accessibilityHint="Toque e segure para mais opções"
-      style={styles.row}
-    >
-      <AppText tone="muted" style={styles.label} accessibilityLabel={`Série ${label}`}>
-        {label}
-      </AppText>
+    <Pressable onLongPress={onOpenMenu} delayLongPress={350} style={styles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Série ${label}`}
+        accessibilityHint="Mudar o tipo ou apagar a série"
+        hitSlop={8}
+        onPress={onOpenMenu}
+        style={({ pressed }) => [styles.labelChip, pressed && styles.pressed]}
+      >
+        <AppText variant="caption" tone="secondary">
+          {label}
+        </AppText>
+      </Pressable>
       <AppText tone="muted" style={styles.previous} numberOfLines={1}>
         {previousText}
       </AppText>
@@ -141,7 +146,7 @@ export function SetRow({
 export function SetTableHeader({ measurementType }: { measurementType: MeasurementType }) {
   return (
     <View style={[styles.row, styles.header]}>
-      <AppText variant="caption" tone="muted" style={styles.label}>
+      <AppText variant="caption" tone="muted" style={[styles.labelChip, styles.center]}>
         #
       </AppText>
       <AppText variant="caption" tone="muted" style={styles.previous}>
@@ -168,7 +173,15 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border.default,
   },
   header: { minHeight: 32 },
-  label: { width: 22 },
+  labelChip: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bg.surface,
+  },
+  pressed: { opacity: 0.6 },
   previous: { flex: 1 },
   center: { textAlign: 'center' },
   input: {

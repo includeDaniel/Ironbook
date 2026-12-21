@@ -14,6 +14,7 @@ import { AppText } from '@/components/app-text';
 import { BottomSheet } from '@/components/bottom-sheet';
 import { Button } from '@/components/button';
 import { ChevronDown, ChevronRight, Plus } from '@/components/icons';
+import { KeyboardDoneButton, useKeyboardVisible } from '@/components/keyboard';
 import { Screen } from '@/components/screen';
 import type { ExerciseSet, SetType } from '@/db/schema';
 import { formatReps, formatRest } from '@/features/routines/domain/targets';
@@ -57,6 +58,7 @@ export function LiveSessionScreen({ id }: { id: string }) {
   const [index, setIndex] = useState(() => (session ? firstUnfinishedIndex(session) : 0));
   const [listOpen, setListOpen] = useState(false);
   const [setMenu, setSetMenu] = useState<ExerciseSet | null>(null);
+  const keyboardVisible = useKeyboardVisible();
 
   // Jump to an exercise right after it is added (adjusting state during render,
   // as React recommends, instead of in an effect).
@@ -109,16 +111,20 @@ export function LiveSessionScreen({ id }: { id: string }) {
             {allSets.length} séries
           </AppText>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={12}
-          onPress={() => router.push({ pathname: '/session/[id]/summary', params: { id } })}
-          style={styles.headerButton}
-        >
-          <AppText tone="accent" style={styles.finish}>
-            Finalizar
-          </AppText>
-        </Pressable>
+        {keyboardVisible ? (
+          <KeyboardDoneButton />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={12}
+            onPress={() => router.push({ pathname: '/session/[id]/summary', params: { id } })}
+            style={styles.headerButton}
+          >
+            <AppText tone="accent" style={styles.finish}>
+              Finalizar
+            </AppText>
+          </Pressable>
+        )}
       </View>
 
       <View
@@ -139,6 +145,7 @@ export function LiveSessionScreen({ id }: { id: string }) {
           <ScrollView
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
           >
             <Pressable
@@ -285,7 +292,7 @@ function ExerciseSets({
           onComplete={() => {
             if (item.restSeconds) restTimer.start(item.restSeconds);
           }}
-          onLongPress={() => onSetMenu(set)}
+          onOpenMenu={() => onSetMenu(set)}
         />
       ))}
     </View>

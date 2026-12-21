@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { KeyboardDoneButton, useKeyboardVisible } from '@/components/keyboard';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { useDatabaseVersion } from '@/db/use-database-version';
@@ -26,6 +27,7 @@ export function SessionSummaryScreen({ id }: { id: string }) {
     [id, openedAt, version],
   );
   const [note, setNote] = useState(session?.note ?? '');
+  const keyboardVisible = useKeyboardVisible();
 
   if (!session || !summary) {
     return (
@@ -65,12 +67,16 @@ export function SessionSummaryScreen({ id }: { id: string }) {
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.titles}>
-          <AppText variant="caption" tone="secondary">
-            {formatLongDate(session.startedAt)}
-          </AppText>
+          <View style={styles.dateRow}>
+            <AppText variant="caption" tone="secondary">
+              {formatLongDate(session.startedAt)}
+            </AppText>
+            {keyboardVisible && <KeyboardDoneButton />}
+          </View>
           <AppText variant="title">
             {nothingDone ? 'Nenhuma série feita' : 'Treino concluído'}
           </AppText>
@@ -174,6 +180,12 @@ const styles = StyleSheet.create({
   screen: { paddingBottom: spacing.lg },
   content: { gap: spacing.xl, paddingBottom: spacing.xl },
   titles: { gap: spacing.xs },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 26,
+  },
   grid: { gap: spacing.xl },
   gridRow: { flexDirection: 'row', gap: spacing.lg },
   metric: { flex: 1, gap: 2 },

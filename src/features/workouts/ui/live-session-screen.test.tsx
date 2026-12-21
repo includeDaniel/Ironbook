@@ -159,4 +159,13 @@ describe('LiveSessionScreen', () => {
 
     expect(sessionRepository.updateSet).toHaveBeenCalledWith('set3', { type: 'drop' });
   });
+
+  it('removes a set from the menu opened by its number', async () => {
+    await render(<LiveSessionScreen id="s1" />);
+
+    await fireEvent.press(screen.getByLabelText('Série 1'));
+    await fireEvent.press(screen.getByText('Remover série'));
+
+    expect(sessionRepository.removeSet).toHaveBeenCalledWith('set2');
+  });
 });
