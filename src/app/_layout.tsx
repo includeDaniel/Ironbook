@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { DatabaseProvider } from '@/db/database-provider';
 import { seedExerciseLibrary } from '@/features/exercises/data/seed';
+import { startRestNotifications } from '@/features/workouts/ui/rest-notifications';
 import { colors, fontAssets } from '@/theme';
 
 // Keep the native splash screen up until the fonts load. It is the loading state.
@@ -19,6 +20,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
+
+  // Notifies the end of each rest when the app is in the background.
+  useEffect(() => startRestNotifications(), []);
 
   // Nothing to render yet: the splash screen is still covering the app, so a
   // loading indicator here would never be seen.
