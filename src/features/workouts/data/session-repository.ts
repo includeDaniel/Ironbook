@@ -66,6 +66,8 @@ export const FREE_WORKOUT_NAME = 'Treino livre';
 
 export interface FinishedSessionStats {
   id: string;
+  /** Routine name, or "Treino livre". */
+  name: string;
   startedAt: Date;
   endedAt: Date;
   volumeKg: number;
@@ -410,13 +412,14 @@ export function createSessionRepository(db: Database) {
     /** Finished sessions that started in [from, to), with their volume. */
     finishedBetween(from: Date, to: Date): FinishedSessionStats[] {
       return db
-        .select({ id: strengthSessions.id, activity: activities })
+        .select({ id: strengthSessions.id, activity: activities, routineName: routines.name })
         .from(strengthSessions)
         .innerJoin(activities, eq(activities.id, strengthSessions.activityId))
+        .leftJoin(routines, eq(routines.id, strengthSessions.routineId))
         .where(and(finished, gte(activities.startedAt, from), lt(activities.startedAt, to)))
         .orderBy(asc(activities.startedAt))
         .all()
-        .map(({ id, activity }) => {
+        .map(({ id, activity, routineName }) => {
           const sets = db
             .select({ set: exerciseSets })
             .from(exerciseSets)
@@ -426,11 +429,38 @@ export function createSessionRepository(db: Database) {
             .map((row) => row.set);
           return {
             id,
+            name: routineName ?? FREE_WORKOUT_NAME,
             startedAt: activity.startedAt,
             endedAt: activity.endedAt ?? activity.startedAt,
             volumeKg: sessionTotals(sets).volumeKg,
           };
         });
+    },
+
+    /**
+     * Deletes a saved session (soft delete, like other user data), so it leaves
+     * the history, stats and records. The personal records it set are removed;
+     * they are recognized by their time, which `finish` sets to the session's end.
+     */
+    remove(sessionId: string): void {
+      db.transaction(() => {
+        const row = db
+          .select({ activity: activities })
+          .from(strengthSessions)
+          .innerJoin(activities, eq(activities.id, strengthSessions.activityId))
+          .where(eq(strengthSessions.id, sessionId))
+          .get();
+        if (!row) return;
+        db.update(activities)
+          .set({ deletedAt: new Date() })
+          .where(eq(activities.id, row.activity.id))
+          .run();
+        if (row.activity.endedAt) {
+          db.delete(personalRecords)
+            .where(eq(personalRecords.achievedAt, row.activity.endedAt))
+            .run();
+        }
+      });
     },
 
     /** Throws the session away, with everything logged in it. */

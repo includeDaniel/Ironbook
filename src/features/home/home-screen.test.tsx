@@ -50,6 +50,7 @@ describe('HomeScreen', () => {
       week: [
         {
           id: 's1',
+          name: 'Treino A',
           startedAt: new Date(2026, 11, 15, 18),
           endedAt: new Date(2026, 11, 15, 19, 5),
           volumeKg: 6200,

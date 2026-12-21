@@ -49,6 +49,29 @@ export function weekDays(
   });
 }
 
+const SHORT_WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+/** "Qua, 16 dez" */
+export function formatShortDate(date: Date): string {
+  return `${SHORT_WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()].slice(0, 3)}`;
+}
+
+/** "Dezembro 2026" */
+export function formatMonth(date: Date): string {
+  const month = MONTHS[date.getMonth()];
+  return `${month[0].toUpperCase()}${month.slice(1)} ${date.getFullYear()}`;
+}
+
+/** "dezembro" */
+export function monthName(date: Date): string {
+  return MONTHS[date.getMonth()];
+}
+
+/** One-letter weekday headers, starting on `weekStartsOn`. */
+export function weekdayLetters(weekStartsOn: number): string[] {
+  return Array.from({ length: 7 }, (_, i) => WEEKDAY_LETTERS[(weekStartsOn + i) % 7]);
+}
+
 /** "Quinta, 17 de dezembro" */
 export function formatLongDate(date: Date): string {
   return `${WEEKDAY_NAMES[date.getDay()]}, ${date.getDate()} de ${MONTHS[date.getMonth()]}`;

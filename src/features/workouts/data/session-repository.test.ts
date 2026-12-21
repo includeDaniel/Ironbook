@@ -193,11 +193,34 @@ describe('session repository', () => {
     expect(week).toEqual([
       {
         id,
+        name: 'Treino A',
         startedAt: new Date('2026-12-16T10:00:00Z'),
         endedAt: new Date('2026-12-16T11:00:00Z'),
         volumeKg: 1200,
       },
     ]);
     expect(sessions.lastRoutineId()).toBe(routine.id);
+  });
+
+  it('deletes a saved session from history, stats and records', () => {
+    const { db, sessions, routine } = setup();
+    const first = sessions.start(routine.id, new Date('2026-12-20T10:00:00Z'));
+    doAll(sessions, first, 0, 50, 10);
+    sessions.finish(first, undefined, new Date('2026-12-20T11:00:00Z'));
+    const second = sessions.start(routine.id, new Date('2026-12-21T10:00:00Z'));
+    doAll(sessions, second, 0, 60, 10);
+    sessions.finish(second, undefined, new Date('2026-12-21T11:00:00Z'));
+    expect(db.select().from(personalRecords).all()).toHaveLength(1);
+
+    sessions.remove(second);
+
+    expect(sessions.get(second)).toBeUndefined();
+    expect(db.select().from(personalRecords).all()).toHaveLength(0);
+    expect(
+      sessions.finishedBetween(new Date('2026-12-01T00:00:00Z'), new Date('2027-01-01T00:00:00Z')),
+    ).toHaveLength(1);
+    // The next session compares with the one that is left.
+    const third = sessions.start(routine.id, new Date('2026-12-22T10:00:00Z'));
+    expect(sessions.get(third)!.exercises[0].sets[1].weightKg).toBe(50);
   });
 });
