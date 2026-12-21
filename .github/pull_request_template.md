@@ -8,3 +8,5 @@
 
 - [ ] Title follows Conventional Commits (`feat:`, `fix:`, `chore:`...)
 - [ ] Tests added or updated
+- [ ] `npm run validate` passes
+- [ ] No AI attribution in commits or this description
