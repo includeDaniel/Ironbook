@@ -74,6 +74,8 @@ src/
     types.ts            driver-agnostic Database type
   features/
     home/               Início: next workout and this week
+    history/            Histórico: calendar, saved workouts, delete
+    progress/           Progresso: volume, frequency, muscle groups, exercise 1RM
     workouts/           live workout and summary (data, domain, ui)
     exercises/          library and custom exercises (data, domain, ui)
     routines/           Fichas (data, domain, ui)

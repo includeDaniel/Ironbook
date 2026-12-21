@@ -1,5 +1,3 @@
-import { ComingSoon } from '@/components/coming-soon';
+import { ProgressScreen } from '@/features/progress/ui/progress-screen';
 
-export default function ProgressRoute() {
-  return <ComingSoon title="Progresso" description="Gráficos de evolução chegam em breve." />;
-}
+export default ProgressScreen;
