@@ -21,7 +21,7 @@ export interface TargetsSheetProps {
   onClose: () => void;
 }
 
-/** Edits sets, reps and rest of one exercise in a routine. */
+/** Edits warm-up, preparation and working sets, reps and rest of one exercise in a routine. */
 export function TargetsSheet({
   item,
   isFirst,
@@ -33,6 +33,8 @@ export function TargetsSheet({
   onClose,
 }: TargetsSheetProps) {
   const [targets, setTargets] = useState<Targets>({
+    warmupSets: item.warmupSets,
+    prepSets: item.prepSets,
     targetSets: item.targetSets,
     repsMin: item.repsMin,
     repsMax: item.repsMax,
@@ -44,7 +46,21 @@ export function TargetsSheet({
     <BottomSheet visible onClose={onClose} title={item.exercise.name}>
       <View style={styles.steppers}>
         <Stepper
-          label="Séries"
+          label="Aquecimento"
+          value={targets.warmupSets}
+          min={0}
+          max={10}
+          onChange={(value) => update({ warmupSets: value ?? 0 })}
+        />
+        <Stepper
+          label="Preparação"
+          value={targets.prepSets}
+          min={0}
+          max={10}
+          onChange={(value) => update({ prepSets: value ?? 0 })}
+        />
+        <Stepper
+          label="Séries válidas"
           value={targets.targetSets}
           min={1}
           max={20}
