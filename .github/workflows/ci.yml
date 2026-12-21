@@ -13,6 +13,23 @@ permissions:
   contents: read
 
 jobs:
+  commits:
+    name: Commit messages
+    # Dependabot writes its own commit bodies, which exceed the line limits.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Lint the PR's commits (Conventional Commits, no AI attribution)
+        run: >-
+          npx commitlint --verbose
+          --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }}
+
   quality:
     name: Typecheck, lint & format
     runs-on: ubuntu-latest

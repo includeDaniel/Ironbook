@@ -42,8 +42,57 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Ironbook conventions
 
-- Code, comments, commits, PRs and docs are written in English. User-facing UI text is Brazilian Portuguese.
-- Feature-based code in `src/features/<feature>/`; pure business rules live in `domain/` and always have tests.
-- Never put tests or components in `src/app/` (every file there becomes a route).
-- Run `npm run validate` before opening a PR.
-- Commit messages and PR titles follow Conventional Commits.
+### Language
+
+- Code, comments, commit messages, PRs, README, docs and workflows are written in English.
+- User-facing UI text is Brazilian Portuguese (pt-BR), including number formats (`72,5 kg`).
+
+### Authorship and attribution
+
+The repository owner is the only author. AI tools are never credited.
+
+- Commits are authored and committed by the owner. Never add `Co-Authored-By`, `Claude-Session` or "Generated with" trailers. `commitlint` rejects them locally (`no-ai-attribution` rule) and in CI (Commit messages job).
+- PR descriptions and GitHub comments carry no AI attribution headers or footers.
+- `.claude/settings.json` turns off Claude Code's default commit and PR attribution.
+
+### Git workflow
+
+- Trunk-based: short branches off `main` (`feat/…`, `fix/…`, `chore/…`), one PR each, merged with green CI.
+- Commit messages and PR titles follow Conventional Commits; `commitlint` and Husky enforce it.
+- Do not stack PRs on top of each other. If one must depend on another, retarget it to `main` as soon as the base merges.
+- Fill in `.github/pull_request_template.md`.
+
+### Code structure
+
+- Feature-based code in `src/features/<feature>/{domain,data,ui}`.
+  - `domain/`: pure business rules (no React, no database). Always tested.
+  - `data/`: repositories over Drizzle. Tested against an in-memory database (`createTestDatabase()` in `src/db/testing.ts`).
+  - `ui/`: screens, hooks and components.
+- `src/app/` holds routes only. Never put tests or components there (every file becomes a route).
+- Shared UI lives in `src/components/`; theme tokens in `src/theme/`. Icons are copied Lucide paths in `src/components/icons.tsx` (the `lucide-react-native` package doubled the bundle).
+- Screens re-read data when `useDatabaseVersion()` changes; include it in `useMemo` dependencies.
+
+### Database
+
+- Offline-first: everything is stored in SQLite on the device (expo-sqlite + Drizzle).
+- After changing `src/db/schema/`, run `npx drizzle-kit generate --name <snake_case_name>` and commit the migration. CI runs `npm run db:check`.
+- The schema must not import Expo modules (drizzle-kit runs it in Node).
+- Deleting user data is a soft delete (`deletedAt`) unless it was never saved.
+- See `docs/database.md` and `docs/architecture.md`.
+
+### Testing
+
+- Jest + jest-expo + React Native Testing Library v14: `await render(...)` and `await fireEvent...`.
+- Screen tests mock data hooks with `jest.mock` so they never load expo-sqlite.
+
+### UX rules from the product owner
+
+- Every action must be visible on screen. A long-press can be a shortcut, never the only way.
+- Whenever a keyboard is open there must be a visible way to close it (`KeyboardDoneButton`), and scroll views use `keyboardDismissMode="on-drag"`.
+- Visual style: dark theme by default, Geist, ink with orange as the only accent, lists with dividers, no cards or badges.
+
+### Before opening a PR
+
+- `npm run validate` (typecheck, lint, format, tests with coverage).
+- `npm run db:check` when the schema changed.
+- For native dependencies use `npx expo install` and check the app still runs in Expo Go.
