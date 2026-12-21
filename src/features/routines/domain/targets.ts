@@ -1,5 +1,7 @@
 /** Default targets for an exercise added to a routine. */
 export const DEFAULT_TARGETS = {
+  warmupSets: 0,
+  prepSets: 0,
   targetSets: 3,
   repsMin: 8,
   repsMax: 12,
@@ -7,6 +9,11 @@ export const DEFAULT_TARGETS = {
 } as const;
 
 export interface Targets {
+  /** Warm-up sets (0 for none). */
+  warmupSets: number;
+  /** Preparation (feeder) sets (0 for none). */
+  prepSets: number;
+  /** Working sets. */
   targetSets: number;
   repsMin: number | null;
   repsMax: number | null;
@@ -27,14 +34,28 @@ export function formatReps(repsMin: number | null, repsMax: number | null): stri
   return `${repsMin}–${repsMax}`;
 }
 
-/** Summary shown under each exercise, as in Figma: "4 × 8–12 · descanso 1:30". */
-export function formatTargets({ targetSets, repsMin, repsMax, restSeconds }: Targets): string {
-  const parts = [`${targetSets} × ${formatReps(repsMin, repsMax)}`];
+/**
+ * Summary shown under each exercise, as in Figma: "4 × 8–12 · descanso 1:30".
+ * Warm-up and preparation sets come first, in the order they are done:
+ * "2 aquec. · 1 prep. · 4 × 8–12 · descanso 1:30".
+ */
+export function formatTargets({
+  warmupSets,
+  prepSets,
+  targetSets,
+  repsMin,
+  repsMax,
+  restSeconds,
+}: Targets): string {
+  const parts: string[] = [];
+  if (warmupSets > 0) parts.push(`${warmupSets} aquec.`);
+  if (prepSets > 0) parts.push(`${prepSets} prep.`);
+  parts.push(`${targetSets} × ${formatReps(repsMin, repsMax)}`);
   if (restSeconds) parts.push(`descanso ${formatRest(restSeconds)}`);
   return parts.join(' · ');
 }
 
-/** Keeps targets valid: at least one set, reps min ≤ max, rest ≥ 0. */
+/** Keeps targets valid: at least one working set, reps min ≤ max, other counts ≥ 0. */
 export function normalizeTargets(targets: Targets): Targets {
   const clamp = (value: number | null, min: number) =>
     value == null || Number.isNaN(value) ? null : Math.max(min, Math.round(value));
@@ -44,6 +65,8 @@ export function normalizeTargets(targets: Targets): Targets {
     [repsMin, repsMax] = [repsMax, repsMin];
   }
   return {
+    warmupSets: clamp(targets.warmupSets, 0) ?? 0,
+    prepSets: clamp(targets.prepSets, 0) ?? 0,
     targetSets: clamp(targets.targetSets, 1) ?? 1,
     repsMin,
     repsMax,

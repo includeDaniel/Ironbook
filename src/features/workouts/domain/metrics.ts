@@ -1,13 +1,16 @@
+import { NON_WORKING_SET_TYPES, type SetType } from '@/db/schema/activities';
+
 /** A set logged during a workout session. */
 export interface SetEntry {
   weightKg: number;
   reps: number;
-  /** Warm-up sets do not count towards volume or records. */
-  isWarmup?: boolean;
+  /** Defaults to a normal working set. Warm-up and preparation sets don't count. */
+  type?: SetType;
 }
 
 function isValidWorkSet(set: SetEntry): boolean {
-  return !set.isWarmup && set.reps > 0 && set.weightKg >= 0;
+  const isWorking = !NON_WORKING_SET_TYPES.includes(set.type ?? 'normal');
+  return isWorking && set.reps > 0 && set.weightKg >= 0;
 }
 
 /** Total volume (kg × reps) of the valid work sets. */

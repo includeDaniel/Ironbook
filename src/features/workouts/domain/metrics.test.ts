@@ -10,10 +10,11 @@ describe('totalVolume', () => {
     ).toBe(1300);
   });
 
-  it('ignores warm-up sets and sets without reps', () => {
+  it('ignores warm-up, preparation and empty sets', () => {
     expect(
       totalVolume([
-        { weightKg: 40, reps: 10, isWarmup: true },
+        { weightKg: 40, reps: 10, type: 'warmup' },
+        { weightKg: 50, reps: 3, type: 'preparation' },
         { weightKg: 100, reps: 0 },
         { weightKg: 60, reps: 8 },
       ]),
@@ -34,8 +35,14 @@ describe('estimatedOneRepMax', () => {
     expect(estimatedOneRepMax({ weightKg: 120, reps: 1 })).toBe(120);
   });
 
-  it('returns 0 for warm-up sets', () => {
-    expect(estimatedOneRepMax({ weightKg: 100, reps: 5, isWarmup: true })).toBe(0);
+  it('returns 0 for warm-up and preparation sets', () => {
+    expect(estimatedOneRepMax({ weightKg: 100, reps: 5, type: 'warmup' })).toBe(0);
+    expect(estimatedOneRepMax({ weightKg: 100, reps: 2, type: 'preparation' })).toBe(0);
+  });
+
+  it('counts drop and failure sets', () => {
+    expect(estimatedOneRepMax({ weightKg: 60, reps: 1, type: 'drop' })).toBe(60);
+    expect(estimatedOneRepMax({ weightKg: 60, reps: 1, type: 'failure' })).toBe(60);
   });
 });
 

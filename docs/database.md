@@ -45,6 +45,8 @@ erDiagram
         text routine_id FK
         text exercise_id FK
         integer position
+        integer warmup_sets
+        integer prep_sets
         integer target_sets
         integer reps_min
         integer reps_max
@@ -82,7 +84,7 @@ erDiagram
         integer reps
         integer duration_seconds
         real rpe
-        text type "warmup | normal | drop | failure"
+        text type "warmup | preparation | normal | drop | failure"
         boolean is_completed
     }
 
@@ -129,7 +131,8 @@ flowchart LR
 
 - **Plan vs. log.** Routines (`routine`, `routine_exercise`) describe the plan. Sessions copy what was actually done into their own tables, so editing or deleting a routine never changes past workouts.
 - **`activity` is the root of every workout.** A strength workout is an `activity` plus a `strength_session`. Running (phase 3) will add a `run_session` linked to the same `activity`, so history and calendars show both kinds together. Nutrition (phase 4) will live in separate tables, joined to training only by date.
-- **Metrics are computed, not stored.** Volume, estimated 1RM and weekly sets come from `exercise_set` (ignoring warm-up sets). Personal records are the exception: they are stored in `personal_record` when a session is saved, so they load fast.
+- **Warm-up, preparation and working sets.** A routine plans each exercise as `warmup_sets` light warm-up sets, then `prep_sets` preparation (feeder) sets approaching the working weight, then `target_sets` working sets with the rep range and rest. In a session every set is an `exercise_set` row whose `type` says which kind it is.
+- **Metrics are computed, not stored.** Volume, estimated 1RM and weekly sets come from `exercise_set`, counting only working sets (`normal`, `drop`, `failure`), never `warmup` or `preparation`. Personal records are the exception: they are stored in `personal_record` when a session is saved, so they load fast.
 
 ## Conventions
 

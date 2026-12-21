@@ -143,6 +143,8 @@ export function createRoutineRepository(db: Database) {
               routineId: copy.id,
               exerciseId: item.exerciseId,
               position: item.position,
+              warmupSets: item.warmupSets,
+              prepSets: item.prepSets,
               targetSets: item.targetSets,
               repsMin: item.repsMin,
               repsMax: item.repsMax,
