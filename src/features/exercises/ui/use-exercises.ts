@@ -5,7 +5,9 @@ import { useDatabaseVersion } from '@/db/use-database-version';
 
 import { createExerciseRepository, type ExerciseFilter } from '../data/exercise-repository';
 
-const repository = createExerciseRepository(db);
+/** Shared repository for screens and routes that write exercises. */
+export const exerciseRepository = createExerciseRepository(db);
+const repository = exerciseRepository;
 
 export function useExercises(filter: ExerciseFilter) {
   const { search, primaryMuscles, equipment } = filter;

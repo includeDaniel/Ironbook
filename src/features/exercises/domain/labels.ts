@@ -26,7 +26,20 @@ export const EQUIPMENT_LABELS: Record<string, string> = {
   dumbbell: 'Halteres',
   'e-z curl bar': 'Barra W',
   machine: 'Máquina',
+  kettlebells: 'Kettlebell',
+  bands: 'Elástico',
+  other: 'Outro',
 };
+
+/** Choices in the exercise form, sorted by their Portuguese label. */
+export const MUSCLE_OPTIONS = Object.entries(MUSCLE_LABELS)
+  .map(([id, label]) => ({ id, label }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+
+export const EQUIPMENT_OPTIONS = Object.entries(EQUIPMENT_LABELS).map(([id, label]) => ({
+  id,
+  label,
+}));
 
 export function muscleLabel(muscle: string): string {
   return MUSCLE_LABELS[muscle] ?? muscle;

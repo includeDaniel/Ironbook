@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { Search } from '@/components/icons';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
+import { Plus, Search } from '@/components/icons';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 import type { Exercise } from '@/db/schema';
@@ -17,9 +18,11 @@ import { useExercises } from './use-exercises';
 export interface ExerciseLibraryScreenProps {
   /** When set, the screen works as a picker: tapping an exercise calls this instead of opening it. */
   onPick?: (exercise: Exercise) => void;
+  /** Opens the form for a new exercise, prefilled with the search text. */
+  onCreate?: (name: string) => void;
 }
 
-export function ExerciseLibraryScreen({ onPick }: ExerciseLibraryScreenProps = {}) {
+export function ExerciseLibraryScreen({ onPick, onCreate }: ExerciseLibraryScreenProps = {}) {
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState<MuscleGroupId | null>(null);
   const exercises = useExercises({
@@ -41,6 +44,11 @@ export function ExerciseLibraryScreen({ onPick }: ExerciseLibraryScreenProps = {
         title={onPick ? 'Adicionar exercício' : 'Exercícios'}
         subtitle={`${exercises.length} exercícios`}
         showBack={router.canGoBack()}
+        action={
+          onCreate
+            ? { label: 'Criar exercício', icon: <Plus />, onPress: () => onCreate('') }
+            : undefined
+        }
       />
       <View style={styles.search}>
         <Search color={colors.text.muted} size={18} strokeWidth={1.75} />
@@ -67,9 +75,18 @@ export function ExerciseLibraryScreen({ onPick }: ExerciseLibraryScreenProps = {
         keyboardDismissMode="on-drag"
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <AppText tone="secondary" style={styles.empty}>
-            Nenhum exercício encontrado.
-          </AppText>
+          <View style={styles.empty}>
+            <AppText tone="secondary" style={styles.emptyText}>
+              Nenhum exercício encontrado.
+            </AppText>
+            {onCreate && search.trim() ? (
+              <Button
+                variant="secondary"
+                label={`Criar “${search.trim()}”`}
+                onPress={() => onCreate(search.trim())}
+              />
+            ) : null}
+          </View>
         }
       />
     </Screen>
@@ -89,5 +106,6 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, color: colors.text.primary, ...typography.body, height: '100%' },
   list: { paddingBottom: spacing.xxl },
-  empty: { paddingVertical: spacing.xl, textAlign: 'center' },
+  empty: { paddingVertical: spacing.xl, gap: spacing.lg },
+  emptyText: { textAlign: 'center' },
 });

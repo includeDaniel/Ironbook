@@ -18,5 +18,16 @@ export default function ExercisesRoute() {
     [pickFor],
   );
 
-  return <ExerciseLibraryScreen onPick={pickFor ? addToRoutine : undefined} />;
+  const createExercise = useCallback(
+    (name: string) =>
+      router.push({
+        pathname: '/exercises/new',
+        params: { ...(name ? { name } : {}), ...(pickFor ? { pickFor } : {}) },
+      }),
+    [pickFor],
+  );
+
+  return (
+    <ExerciseLibraryScreen onPick={pickFor ? addToRoutine : undefined} onCreate={createExercise} />
+  );
 }
