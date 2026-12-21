@@ -123,6 +123,14 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
           </View>
         )}
 
+        <Button
+          variant="secondary"
+          label="Ver progresso"
+          onPress={() =>
+            router.push({ pathname: '/progress/[exerciseId]', params: { exerciseId: exercise.id } })
+          }
+        />
+
         {exercise.isCustom && (
           <View style={styles.actions}>
             <Button
