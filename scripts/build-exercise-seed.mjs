@@ -3,7 +3,8 @@
  * Builds the bundled exercise seed from free-exercise-db (public domain,
  * https://github.com/yuhonas/free-exercise-db), pinned to a commit so the
  * output is reproducible. The curated list and Portuguese names live in
- * scripts/curated-exercises.json.
+ * scripts/curated-exercises.json; the step-by-step instructions, translated
+ * to Brazilian Portuguese, live in scripts/instructions-pt.json.
  *
  * Usage: node scripts/build-exercise-seed.mjs
  */
@@ -17,6 +18,10 @@ const curated = JSON.parse(
   await readFile(new URL('./curated-exercises.json', import.meta.url), 'utf8'),
 );
 
+const instructions = JSON.parse(
+  await readFile(new URL('./instructions-pt.json', import.meta.url), 'utf8'),
+);
+
 const response = await fetch(`${BASE_URL}/dist/exercises.json`);
 if (!response.ok) throw new Error(`Download failed: ${response.status}`);
 const source = new Map((await response.json()).map((exercise) => [exercise.id, exercise]));
@@ -24,13 +29,14 @@ const source = new Map((await response.json()).map((exercise) => [exercise.id, e
 const seed = Object.entries(curated).map(([sourceId, name]) => {
   const exercise = source.get(sourceId);
   if (!exercise) throw new Error(`Exercise not found in free-exercise-db: ${sourceId}`);
+  if (!instructions[sourceId]) throw new Error(`Missing Portuguese instructions: ${sourceId}`);
   return {
     sourceId,
     name,
     primaryMuscle: exercise.primaryMuscles[0],
     secondaryMuscles: exercise.secondaryMuscles,
     equipment: exercise.equipment,
-    instructions: exercise.instructions,
+    instructions: instructions[sourceId],
     images: exercise.images.map((path) => `${BASE_URL}/exercises/${path}`),
   };
 });
