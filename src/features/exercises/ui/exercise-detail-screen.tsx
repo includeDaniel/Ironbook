@@ -1,22 +1,19 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 import { equipmentLabel, muscleLabel } from '../domain/labels';
+import { videoSearchUrl } from '../domain/video';
+import { ExerciseDemo } from './exercise-demo';
 import { exerciseRepository, useExercise } from './use-exercises';
-
-const FRAME_LABELS = ['Início', 'Fim'];
 
 export function ExerciseDetailScreen({ id }: { id: string }) {
   const exercise = useExercise(id);
-  const [frame, setFrame] = useState(0);
 
   if (!exercise) {
     return (
@@ -58,33 +55,7 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
         <ScreenHeader title={exercise.name} showBack />
 
         {exercise.images.length > 0 && (
-          <View style={styles.media}>
-            <Image
-              source={exercise.images[frame] ?? exercise.images[0]}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              cachePolicy="disk"
-              transition={150}
-              accessibilityLabel={`${exercise.name}, posição ${FRAME_LABELS[frame] ?? frame + 1}`}
-            />
-            {exercise.images.length > 1 && (
-              <View style={styles.segmented}>
-                {exercise.images.map((_, index) => (
-                  <Pressable
-                    key={index}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: index === frame }}
-                    onPress={() => setFrame(index)}
-                    style={[styles.segment, index === frame && styles.segmentActive]}
-                  >
-                    <AppText variant="caption" tone={index === frame ? 'primary' : 'secondary'}>
-                      {FRAME_LABELS[index] ?? String(index + 1)}
-                    </AppText>
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </View>
+          <ExerciseDemo name={exercise.name} images={exercise.images} />
         )}
 
         <View style={styles.info}>
@@ -124,6 +95,12 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
 
         <Button
           variant="secondary"
+          label="Ver vídeo no YouTube"
+          onPress={() => Linking.openURL(videoSearchUrl(exercise.name))}
+        />
+
+        <Button
+          variant="secondary"
           label="Ver progresso"
           onPress={() =>
             router.push({ pathname: '/progress/[exerciseId]', params: { exerciseId: exercise.id } })
@@ -149,23 +126,6 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.xl, paddingBottom: spacing.xxl },
-  media: {
-    aspectRatio: 1.6,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-    backgroundColor: colors.bg.surface,
-  },
-  segmented: {
-    position: 'absolute',
-    top: spacing.md,
-    right: spacing.md,
-    flexDirection: 'row',
-    padding: 3,
-    borderRadius: radius.sm + 3,
-    backgroundColor: colors.bg.app,
-  },
-  segment: { paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: radius.sm },
-  segmentActive: { backgroundColor: colors.bg.surface2 },
   info: { flexDirection: 'row', gap: spacing.lg },
   infoColumn: { flex: 1, gap: spacing.xs },
   steps: { gap: spacing.md },
