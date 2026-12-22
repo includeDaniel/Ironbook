@@ -3,12 +3,14 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { Settings } from '@/components/icons';
 import { Screen } from '@/components/screen';
 import { formatReps } from '@/features/routines/domain/targets';
+import { useWeightFormat } from '@/features/settings/ui/use-settings';
 import type { RoutineWithExercises } from '@/features/routines/data/routine-repository';
 import { exerciseCountLabel } from '@/features/routines/ui/routine-row';
 import type { SessionDetail } from '@/features/workouts/data/session-repository';
-import { formatDuration, formatElapsed, formatVolume } from '@/features/workouts/domain/format';
+import { formatDuration, formatElapsed } from '@/features/workouts/domain/format';
 import { useStartWorkout } from '@/features/workouts/ui/use-start-workout';
 import { useNow } from '@/features/workouts/ui/use-sessions';
 import { colors, radius, spacing } from '@/theme';
@@ -23,6 +25,7 @@ export function HomeScreen() {
   const now = useNow(30_000);
   const { active, next, week } = useHome(now);
   const startWorkout = useStartWorkout();
+  const weights = useWeightFormat();
 
   const days = weekDays(
     now,
@@ -38,11 +41,21 @@ export function HomeScreen() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.titles}>
-          <AppText variant="caption" tone="secondary">
-            {formatLongDate(now)}
-          </AppText>
-          <AppText variant="title">{greeting(now)}</AppText>
+        <View style={styles.header}>
+          <View style={styles.titles}>
+            <AppText variant="caption" tone="secondary">
+              {formatLongDate(now)}
+            </AppText>
+            <AppText variant="title">{greeting(now)}</AppText>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ajustes"
+            hitSlop={12}
+            onPress={() => router.push('/settings')}
+          >
+            <Settings color={colors.text.secondary} />
+          </Pressable>
         </View>
 
         {active ? (
@@ -106,7 +119,7 @@ export function HomeScreen() {
           </View>
           <View style={styles.metrics}>
             <View style={styles.metric}>
-              <AppText variant="metric">{formatVolume(weekVolume)}</AppText>
+              <AppText variant="metric">{weights.volume(weekVolume)}</AppText>
               <AppText variant="caption" tone="secondary">
                 Volume
               </AppText>
@@ -200,6 +213,7 @@ function ActiveWorkout({
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   content: { gap: spacing.xl, paddingBottom: spacing.xxl },
   titles: { gap: spacing.xs },
   section: { gap: spacing.lg },

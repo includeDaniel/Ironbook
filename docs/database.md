@@ -110,6 +110,8 @@ erDiagram
 
 Every table except `settings` also has `created_at`, `updated_at` and `deleted_at` (omitted above for readability).
 
+Weights are always stored in kilograms. `settings.weight_unit` (kg or lb) only changes how the app shows and reads weights (`src/features/settings/domain/weight-unit.ts`); the single settings row is created the first time the user changes a preference.
+
 ## How the model is organized
 
 ```mermaid

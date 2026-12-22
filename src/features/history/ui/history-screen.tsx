@@ -14,7 +14,8 @@ import {
 } from '@/features/home/domain/week';
 import { WEEK_STARTS_ON } from '@/features/home/use-home';
 import type { FinishedSessionStats } from '@/features/workouts/data/session-repository';
-import { formatDuration, formatVolume } from '@/features/workouts/domain/format';
+import { formatDuration } from '@/features/workouts/domain/format';
+import { useWeightFormat } from '@/features/settings/ui/use-settings';
 import { sessionRepository, useNow } from '@/features/workouts/ui/use-sessions';
 import { colors, radius, spacing } from '@/theme';
 
@@ -178,6 +179,7 @@ function DayCell({
 
 function SessionRow({ session }: { session: FinishedSessionStats }) {
   const duration = session.endedAt.getTime() - session.startedAt.getTime();
+  const weights = useWeightFormat();
   return (
     <Pressable
       accessibilityRole="button"
@@ -191,7 +193,7 @@ function SessionRow({ session }: { session: FinishedSessionStats }) {
         </AppText>
       </View>
       <AppText variant="caption" tone="secondary">
-        {formatVolume(session.volumeKg)}
+        {weights.volume(session.volumeKg)}
       </AppText>
       <ChevronRight color={colors.text.muted} size={18} />
     </Pressable>

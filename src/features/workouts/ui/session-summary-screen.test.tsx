@@ -37,6 +37,14 @@ const summary: SessionSummary = {
   ],
 };
 
+jest.mock('@/features/settings/ui/use-settings', () => {
+  const { createWeightFormat } = jest.requireActual('@/features/settings/domain/weight-unit');
+  return {
+    useSettings: () => ({ weightUnit: 'kg' }),
+    useWeightFormat: () => createWeightFormat('kg'),
+  };
+});
+
 describe('SessionSummaryScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();

@@ -6,7 +6,10 @@ import { Check } from '@/components/icons';
 import type { ExerciseSet, MeasurementType } from '@/db/schema';
 import { colors, radius, spacing, typography } from '@/theme';
 
-import { formatSetPair, formatWeight, parseReps, parseWeight } from '../domain/format';
+import { useWeightFormat } from '@/features/settings/ui/use-settings';
+import type { WeightFormat } from '@/features/settings/domain/weight-unit';
+
+import { parseReps } from '../domain/format';
 import type { LoggedSet } from '../domain/session-plan';
 import type { SetPatch } from '../data/session-repository';
 
@@ -28,8 +31,15 @@ export interface SetRowProps {
 const toText = (value: number | null | undefined, format: (n: number) => string = String) =>
   value == null ? '' : format(value);
 
-/** One line of the sets table: previous, kg, reps (or seconds) and the done check. */
-export function SetRow({
+/** One line of the sets table: previous, weight, reps (or seconds) and the done check. */
+export function SetRow(props: SetRowProps) {
+  const weights = useWeightFormat();
+  // Remount when the unit changes so the typed text is shown in the new unit.
+  return <SetRowContent key={weights.unit} {...props} weights={weights} />;
+}
+
+function SetRowContent({
+  weights,
   set,
   label,
   previous,
@@ -38,20 +48,25 @@ export function SetRow({
   onChange,
   onComplete,
   onOpenMenu,
-}: SetRowProps) {
+}: SetRowProps & { weights: WeightFormat }) {
   const isTime = measurementType === 'time';
   const countOf = (s: { reps: number | null; durationSeconds?: number | null } | undefined) =>
     isTime ? s?.durationSeconds : s?.reps;
 
-  const [weight, setWeight] = useState(toText(set.weightKg, formatWeight));
+  const [weight, setWeight] = useState(toText(set.weightKg, weights.number));
   const [count, setCount] = useState(toText(countOf(set)));
   const countInput = useRef<ComponentRef<typeof TextInput>>(null);
 
   const countPatch = (value: number | null): SetPatch =>
     isTime ? { durationSeconds: value } : { reps: value };
 
+  // The typed weight in kg. Text that still shows the stored value keeps it as is,
+  // so an unchanged value in lb doesn't drift through rounding.
+  const typedWeight = () =>
+    weight === toText(set.weightKg, weights.number) ? set.weightKg : weights.parse(weight);
+
   const commitWeight = () => {
-    const value = parseWeight(weight);
+    const value = typedWeight();
     if (value !== set.weightKg) onChange({ weightKg: value });
   };
   const commitCount = () => {
@@ -65,13 +80,13 @@ export function SetRow({
       return;
     }
     // Empty fields take the placeholder: last time's values, or the target reps.
-    const weightKg = parseWeight(weight) ?? previous?.weightKg ?? null;
+    const weightKg = typedWeight() ?? previous?.weightKg ?? null;
     const value = parseReps(count) ?? countOf(previous) ?? (isTime ? null : targetReps);
     if (value == null) {
       countInput.current?.focus();
       return;
     }
-    setWeight(toText(weightKg, formatWeight));
+    setWeight(toText(weightKg, weights.number));
     setCount(String(value));
     onChange({ weightKg, ...countPatch(value), isCompleted: true });
     onComplete();
@@ -82,7 +97,7 @@ export function SetRow({
       ? previous.durationSeconds != null
         ? `${previous.durationSeconds} s`
         : '–'
-      : formatSetPair(previous.weightKg, previous.reps)
+      : weights.setPair(previous.weightKg, previous.reps)
     : '–';
   const countPlaceholder = toText(countOf(previous) ?? (isTime ? null : targetReps));
 
@@ -107,7 +122,7 @@ export function SetRow({
         value={weight}
         onChangeText={setWeight}
         onEndEditing={commitWeight}
-        placeholder={toText(previous?.weightKg, formatWeight) || '–'}
+        placeholder={toText(previous?.weightKg, weights.number) || '–'}
         placeholderTextColor={colors.text.muted}
         selectionColor={colors.accent.default}
         keyboardType="decimal-pad"
@@ -144,6 +159,7 @@ export function SetRow({
 
 /** Column headers matching SetRow's layout. */
 export function SetTableHeader({ measurementType }: { measurementType: MeasurementType }) {
+  const { unit } = useWeightFormat();
   return (
     <View style={[styles.row, styles.header]}>
       <AppText variant="caption" tone="muted" style={[styles.labelChip, styles.center]}>
@@ -153,7 +169,7 @@ export function SetTableHeader({ measurementType }: { measurementType: Measureme
         Anterior
       </AppText>
       <AppText variant="caption" tone="muted" style={[styles.weight, styles.center]}>
-        kg
+        {unit}
       </AppText>
       <AppText variant="caption" tone="muted" style={[styles.count, styles.center]}>
         {measurementType === 'time' ? 'Seg' : 'Reps'}

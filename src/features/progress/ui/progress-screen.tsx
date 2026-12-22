@@ -6,7 +6,8 @@ import { AppText } from '@/components/app-text';
 import { ChevronRight } from '@/components/icons';
 import { Screen } from '@/components/screen';
 import { SegmentedControl } from '@/components/segmented-control';
-import { formatPercentChange, formatVolume, formatWeight } from '@/features/workouts/domain/format';
+import { useWeightFormat } from '@/features/settings/ui/use-settings';
+import { formatPercentChange, formatWeight } from '@/features/workouts/domain/format';
 import { useNow } from '@/features/workouts/ui/use-sessions';
 import { colors, radius, spacing } from '@/theme';
 
@@ -25,6 +26,7 @@ export function ProgressScreen() {
   const today = useNow(60_000);
   const [range, setRange] = useState<ProgressRange>('8w');
   const data = useProgress(range, today);
+  const weights = useWeightFormat();
 
   const hasData = data.volumes.some((volume) => volume > 0);
   const maxVolume = Math.max(1, ...data.volumes);
@@ -62,12 +64,12 @@ export function ProgressScreen() {
             <AppText tone="secondary">
               {range === '1y' ? 'Volume mensal' : 'Volume semanal'}
             </AppText>
-            <AppText>{formatVolume(data.volumes[lastIndex])}</AppText>
+            <AppText>{weights.volume(data.volumes[lastIndex])}</AppText>
           </View>
           <View
             style={styles.chart}
             accessibilityLabel={`Volume: ${data.buckets
-              .map((bucket, i) => `${bucket.label} ${formatVolume(data.volumes[i])}`)
+              .map((bucket, i) => `${bucket.label} ${weights.volume(data.volumes[i])}`)
               .join(', ')}`}
           >
             {data.volumes.map((volume, i) => (
@@ -136,7 +138,7 @@ export function ProgressScreen() {
                 </View>
                 {exercise.estimatedOneRepMax > 0 && (
                   <AppText variant="caption" tone="secondary">
-                    1RM {formatWeight(exercise.estimatedOneRepMax, 1)} kg
+                    1RM {weights.weight(exercise.estimatedOneRepMax, 1)}
                   </AppText>
                 )}
                 <ChevronRight color={colors.text.muted} size={18} />

@@ -84,6 +84,14 @@ function session(): SessionDetail {
   };
 }
 
+jest.mock('@/features/settings/ui/use-settings', () => {
+  const { createWeightFormat } = jest.requireActual('@/features/settings/domain/weight-unit');
+  return {
+    useSettings: () => ({ weightUnit: 'kg' }),
+    useWeightFormat: () => createWeightFormat('kg'),
+  };
+});
+
 describe('LiveSessionScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();

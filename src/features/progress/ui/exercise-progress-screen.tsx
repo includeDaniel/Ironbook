@@ -7,8 +7,8 @@ import { ScreenHeader } from '@/components/screen-header';
 import { equipmentLabel, muscleLabel } from '@/features/exercises/domain/labels';
 import { useExercise } from '@/features/exercises/ui/use-exercises';
 import { formatShortDate } from '@/features/home/domain/week';
-import { formatSetPair, formatWeight } from '@/features/workouts/domain/format';
 import { useNow } from '@/features/workouts/ui/use-sessions';
+import { useWeightFormat } from '@/features/settings/ui/use-settings';
 import { colors, spacing } from '@/theme';
 
 import { LineChart } from './line-chart';
@@ -35,6 +35,7 @@ export function ExerciseProgressScreen({ exerciseId }: { exerciseId: string }) {
   const exercise = useExercise(exerciseId);
   const sessions = useExerciseProgress(exerciseId);
   const today = useNow(60_000);
+  const weights = useWeightFormat();
 
   const chart = useMemo(() => {
     const from = new Date(today.getFullYear(), today.getMonth() - 3, today.getDate());
@@ -77,16 +78,14 @@ export function ExerciseProgressScreen({ exerciseId }: { exerciseId: string }) {
 
         <View style={styles.metrics}>
           <View style={styles.metric}>
-            <AppText variant="metric">{best > 0 ? `${formatWeight(best, 1)} kg` : '–'}</AppText>
+            <AppText variant="metric">{best > 0 ? weights.weight(best, 1) : '–'}</AppText>
             <AppText variant="caption" tone="secondary">
               1RM estimado
             </AppText>
           </View>
           <View style={styles.divider} />
           <View style={styles.metric}>
-            <AppText variant="metric">
-              {heaviest > 0 ? `${formatWeight(heaviest)} kg` : '–'}
-            </AppText>
+            <AppText variant="metric">{heaviest > 0 ? weights.weight(heaviest) : '–'}</AppText>
             <AppText variant="caption" tone="secondary">
               Carga máxima
             </AppText>
@@ -99,7 +98,7 @@ export function ExerciseProgressScreen({ exerciseId }: { exerciseId: string }) {
             {chart.delta != null && (
               <AppText tone={chart.delta >= 0 ? 'accent' : 'secondary'}>
                 {chart.delta >= 0 ? '+' : '−'}
-                {formatWeight(Math.abs(chart.delta), 1)} kg
+                {weights.weight(Math.abs(chart.delta), 1)}
               </AppText>
             )}
           </View>
@@ -129,7 +128,7 @@ export function ExerciseProgressScreen({ exerciseId }: { exerciseId: string }) {
                 <AppText style={styles.flex}>{formatShortDate(session.date)}</AppText>
                 <AppText tone="secondary">
                   {session.bestSet
-                    ? formatSetPair(session.bestSet.weightKg, session.bestSet.reps)
+                    ? weights.setPair(session.bestSet.weightKg, session.bestSet.reps)
                     : '–'}
                   {'  ·  '}
                   {session.workingSets} {session.workingSets === 1 ? 'série' : 'séries'}
