@@ -19,6 +19,14 @@ describe('seedExerciseLibrary', () => {
     expect(all.every((exercise) => exercise.images.length > 0)).toBe(true);
   });
 
+  it('ships step-by-step instructions in Portuguese', () => {
+    for (const exercise of seedExercises) {
+      expect(exercise.instructions.length).toBeGreaterThan(0);
+      // Leftover English from free-exercise-db would show common words like these.
+      expect(exercise.instructions.join(' ')).not.toMatch(/\b(the|your|with|and)\b/i);
+    }
+  });
+
   it('is idempotent and keeps ids stable', () => {
     const db = createTestDatabase();
     seedExerciseLibrary(db);

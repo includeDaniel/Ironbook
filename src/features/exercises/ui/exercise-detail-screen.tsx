@@ -24,8 +24,7 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
   }
 
   const secondary = exercise.secondaryMuscles.map(muscleLabel).join(', ');
-  // Bundled instructions are still in English, so only the user's own steps are shown.
-  const steps = exercise.isCustom ? exercise.instructions : [];
+  const steps = exercise.instructions;
 
   const confirmDelete = () => {
     const uses = exerciseRepository.countRoutineUses(exercise.id);
