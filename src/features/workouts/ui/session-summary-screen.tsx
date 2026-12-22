@@ -12,12 +12,14 @@ import { formatLongDate } from '@/features/home/domain/week';
 import { colors, spacing } from '@/theme';
 
 import type { SessionRecord } from '../domain/summary';
-import { formatDuration, formatPercentChange, formatVolume, formatWeight } from '../domain/format';
+import { formatDuration, formatPercentChange } from '../domain/format';
+import { useWeightFormat } from '@/features/settings/ui/use-settings';
 import { restTimer } from './rest-timer';
 import { sessionRepository, useSession } from './use-sessions';
 
 export function SessionSummaryScreen({ id }: { id: string }) {
   const session = useSession(id);
+  const weights = useWeightFormat();
   const version = useDatabaseVersion();
   // The duration is taken when the screen opens, which is when the user tapped "Finalizar".
   const [openedAt] = useState(() => new Date());
@@ -95,7 +97,7 @@ export function SessionSummaryScreen({ id }: { id: string }) {
               <View style={styles.gridRow}>
                 <Metric value={formatDuration(summary.durationMs)} label="Duração" />
                 <View style={styles.divider} />
-                <Metric value={formatVolume(summary.volumeKg)} label="Volume" />
+                <Metric value={weights.volume(summary.volumeKg)} label="Volume" />
               </View>
               <View style={styles.gridRow}>
                 <Metric
@@ -163,15 +165,17 @@ function Metric({ value, label }: { value: string; label: string }) {
 
 function RecordRow({ record }: { record: SessionRecord }) {
   const isOneRepMax = record.type === 'estimated_1rm';
+  const weights = useWeightFormat();
   return (
     <View style={styles.record}>
       <AppText style={styles.recordName} numberOfLines={1}>
         {record.name}
       </AppText>
       <AppText>
-        {formatWeight(record.value, 1)} kg{isOneRepMax ? ' 1RM est.' : ''}
+        {weights.weight(record.value, 1)}
+        {isOneRepMax ? ' 1RM est.' : ''}
       </AppText>
-      <AppText tone="accent">+{formatWeight(record.delta, 1)}</AppText>
+      <AppText tone="accent">+{weights.number(record.delta, 1)}</AppText>
     </View>
   );
 }

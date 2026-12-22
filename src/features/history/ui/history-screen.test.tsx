@@ -30,6 +30,14 @@ const december = [
   },
 ];
 
+jest.mock('@/features/settings/ui/use-settings', () => {
+  const { createWeightFormat } = jest.requireActual('@/features/settings/domain/weight-unit');
+  return {
+    useSettings: () => ({ weightUnit: 'kg' }),
+    useWeightFormat: () => createWeightFormat('kg'),
+  };
+});
+
 describe('HistoryScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();

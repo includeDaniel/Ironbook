@@ -13,6 +13,14 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const today = new Date(2026, 11, 17, 15);
 
+jest.mock('@/features/settings/ui/use-settings', () => {
+  const { createWeightFormat } = jest.requireActual('@/features/settings/domain/weight-unit');
+  return {
+    useSettings: () => ({ weightUnit: 'kg' }),
+    useWeightFormat: () => createWeightFormat('kg'),
+  };
+});
+
 describe('ProgressScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();

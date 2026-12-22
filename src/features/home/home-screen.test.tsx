@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import type { RoutineWithExercises } from '@/features/routines/data/routine-repository';
 import type { SessionDetail } from '@/features/workouts/data/session-repository';
@@ -39,6 +40,14 @@ const routineB = {
 } as unknown as RoutineWithExercises;
 
 const mockUseHome = jest.mocked(useHome);
+
+jest.mock('@/features/settings/ui/use-settings', () => {
+  const { createWeightFormat } = jest.requireActual('@/features/settings/domain/weight-unit');
+  return {
+    useSettings: () => ({ weightUnit: 'kg' }),
+    useWeightFormat: () => createWeightFormat('kg'),
+  };
+});
 
 describe('HomeScreen', () => {
   beforeEach(() => jest.clearAllMocks());
@@ -100,5 +109,13 @@ describe('HomeScreen', () => {
 
     expect(screen.getByText('Monte sua primeira ficha')).toBeTruthy();
     expect(screen.getByText('0 kg')).toBeTruthy();
+  });
+
+  it('opens the settings', async () => {
+    mockUseHome.mockReturnValue({ active: undefined, next: undefined, week: [] });
+    await render(<HomeScreen />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Ajustes' }));
+    expect(router.push).toHaveBeenCalledWith('/settings');
   });
 });

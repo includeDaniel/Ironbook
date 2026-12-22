@@ -22,6 +22,14 @@ const session = (day: number, weightKg: number, reps: number) => ({
   workingSets: 4,
 });
 
+jest.mock('@/features/settings/ui/use-settings', () => {
+  const { createWeightFormat } = jest.requireActual('@/features/settings/domain/weight-unit');
+  return {
+    useSettings: () => ({ weightUnit: 'kg' }),
+    useWeightFormat: () => createWeightFormat('kg'),
+  };
+});
+
 describe('ExerciseProgressScreen', () => {
   it('shows the bests, the change over 3 months and the last sessions', async () => {
     jest.mocked(useExercise).mockReturnValue({

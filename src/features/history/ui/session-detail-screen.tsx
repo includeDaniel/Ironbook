@@ -7,7 +7,8 @@ import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { ScreenHeader } from '@/components/screen-header';
 import { formatShortDate } from '@/features/home/domain/week';
-import { formatDuration, formatSetPair, formatVolume } from '@/features/workouts/domain/format';
+import { formatDuration } from '@/features/workouts/domain/format';
+import { useWeightFormat } from '@/features/settings/ui/use-settings';
 import { setLabels } from '@/features/workouts/domain/session-plan';
 import { sessionTotals } from '@/features/workouts/domain/summary';
 import { sessionRepository, useSession } from '@/features/workouts/ui/use-sessions';
@@ -16,6 +17,7 @@ import { colors, spacing } from '@/theme';
 /** A saved workout: what was done, the note, and "Excluir treino". */
 export function SessionDetailScreen({ id }: { id: string }) {
   const session = useSession(id);
+  const weights = useWeightFormat();
   const totals = useMemo(
     () => (session ? sessionTotals(session.exercises.flatMap((item) => item.sets)) : undefined),
     [session],
@@ -59,7 +61,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
 
         <View style={styles.metrics}>
           <View style={styles.metric}>
-            <AppText variant="metric">{formatVolume(totals.volumeKg)}</AppText>
+            <AppText variant="metric">{weights.volume(totals.volumeKg)}</AppText>
             <AppText variant="caption" tone="secondary">
               Volume
             </AppText>
@@ -87,7 +89,7 @@ export function SessionDetailScreen({ id }: { id: string }) {
                   <AppText variant="caption" tone="secondary">
                     {isTime
                       ? `${set.durationSeconds ?? '–'} s`
-                      : formatSetPair(set.weightKg, set.reps)}
+                      : weights.setPair(set.weightKg, set.reps)}
                   </AppText>
                 </View>
               ))}
