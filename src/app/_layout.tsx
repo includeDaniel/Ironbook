@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { DatabaseProvider } from '@/db/database-provider';
 import { seedExerciseLibrary } from '@/features/exercises/data/seed';
+import { CloudSyncStarter } from '@/features/sync/ui/cloud-sync-starter';
 import { startRestNotifications } from '@/features/workouts/ui/rest-notifications';
 import { startSessionRefresh } from '@/lib/supabase';
 import { colors, fontAssets } from '@/theme';
@@ -35,6 +36,7 @@ export default function RootLayout() {
   return (
     <DatabaseProvider onReady={seedExerciseLibrary}>
       <StatusBar style="light" />
+      <CloudSyncStarter />
       <Stack
         screenOptions={{
           headerShown: false,

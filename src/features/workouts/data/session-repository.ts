@@ -381,6 +381,23 @@ export function createSessionRepository(db: Database) {
           .set({ endedAt: now, note: note?.trim() || null })
           .where(eq(activities.id, session.activityId))
           .run();
+        // Rows of a session in progress are never synced. Touching them on finish
+        // makes the backup pick up the whole workout in its next run.
+        db.update(strengthSessions)
+          .set({ updatedAt: now })
+          .where(eq(strengthSessions.id, sessionId))
+          .run();
+        db.update(sessionExercises)
+          .set({ updatedAt: now })
+          .where(eq(sessionExercises.sessionId, sessionId))
+          .run();
+        const itemIds = session.exercises.map((item) => item.id);
+        if (itemIds.length) {
+          db.update(exerciseSets)
+            .set({ updatedAt: now })
+            .where(inArray(exerciseSets.sessionExerciseId, itemIds))
+            .run();
+        }
         for (const record of records) {
           db.insert(personalRecords)
             .values({
@@ -440,7 +457,8 @@ export function createSessionRepository(db: Database) {
     /**
      * Deletes a saved session (soft delete, like other user data), so it leaves
      * the history, stats and records. The personal records it set are removed;
-     * they are recognized by their time, which `finish` sets to the session's end.
+     * they are recognized by their time, which `finish` sets to the session's end,
+     * and soft deleted too so the deletion reaches the cloud backup.
      */
     remove(sessionId: string): void {
       db.transaction(() => {
@@ -456,7 +474,8 @@ export function createSessionRepository(db: Database) {
           .where(eq(activities.id, row.activity.id))
           .run();
         if (row.activity.endedAt) {
-          db.delete(personalRecords)
+          db.update(personalRecords)
+            .set({ deletedAt: new Date() })
             .where(eq(personalRecords.achievedAt, row.activity.endedAt))
             .run();
         }

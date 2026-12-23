@@ -9,6 +9,7 @@ jest.mock('./use-sessions', () => ({
   useSession: jest.fn(),
   sessionRepository: { summarize: jest.fn(), finish: jest.fn(), discard: jest.fn() },
 }));
+jest.mock('@/features/sync/ui/cloud-sync', () => ({ cloudSync: { sync: jest.fn() } }));
 jest.mock('@/db/use-database-version', () => ({ useDatabaseVersion: () => 0 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), dismissAll: jest.fn() } }));
 

@@ -59,9 +59,10 @@ src/
 
 ### Required GitHub setup
 
+1. **Variables** `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for login and backup (see [docs/cloud-backup.md](./docs/cloud-backup.md)).
 1. **Secret** `EXPO_TOKEN` (Settings → Secrets and variables → Actions), created at [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
-2. **Environments** `staging` and `production` (Settings → Environments). On `production`, enable _Required reviewers_ so builds wait for approval.
-3. **Protect `main`** (Settings → Rules): require a PR, require the CI checks to pass and allow squash merge only.
+1. **Environments** `staging` and `production` (Settings → Environments). On `production`, enable _Required reviewers_ so builds wait for approval.
+1. **Protect `main`** (Settings → Rules): require a PR, require the CI checks to pass and allow squash merge only.
 
 ### Releasing a version
 

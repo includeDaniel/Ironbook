@@ -9,6 +9,7 @@ import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { useDatabaseVersion } from '@/db/use-database-version';
 import { formatLongDate } from '@/features/home/domain/week';
+import { cloudSync } from '@/features/sync/ui/cloud-sync';
 import { colors, spacing } from '@/theme';
 
 import type { SessionRecord } from '../domain/summary';
@@ -46,6 +47,7 @@ export function SessionSummaryScreen({ id }: { id: string }) {
 
   const save = () => {
     sessionRepository.finish(id, note, openedAt);
+    void cloudSync.sync();
     leave();
   };
 

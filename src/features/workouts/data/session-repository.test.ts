@@ -1,3 +1,5 @@
+import { isNull } from 'drizzle-orm';
+
 import { personalRecords } from '@/db/schema';
 import { createTestDatabase } from '@/db/testing';
 import { createExerciseRepository } from '@/features/exercises/data/exercise-repository';
@@ -215,7 +217,9 @@ describe('session repository', () => {
     sessions.remove(second);
 
     expect(sessions.get(second)).toBeUndefined();
-    expect(db.select().from(personalRecords).all()).toHaveLength(0);
+    expect(
+      db.select().from(personalRecords).where(isNull(personalRecords.deletedAt)).all(),
+    ).toHaveLength(0);
     expect(
       sessions.finishedBetween(new Date('2026-12-01T00:00:00Z'), new Date('2027-01-01T00:00:00Z')),
     ).toHaveLength(1);

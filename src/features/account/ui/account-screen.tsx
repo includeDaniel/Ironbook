@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -9,6 +9,9 @@ import { ScreenHeader } from '@/components/screen-header';
 import { SegmentedControl } from '@/components/segmented-control';
 import { TextField } from '@/components/text-field';
 import { colors, spacing } from '@/theme';
+
+import { formatLastSync } from '@/features/sync/domain/format';
+import { cloudSync, useSyncStatus } from '@/features/sync/ui/cloud-sync';
 
 import { validateCredentials, type CredentialErrors } from '../domain/credentials';
 import { auth, useAccount } from './use-account';
@@ -56,6 +59,8 @@ export function AccountScreen() {
 }
 
 function SignedIn({ email }: { email: string }) {
+  const sync = useSyncStatus();
+  const now = useClock();
   const confirmSignOut = () =>
     Alert.alert('Sair da conta?', 'Seus treinos continuam salvos neste celular.', [
       { text: 'Cancelar', style: 'cancel' },
@@ -70,9 +75,34 @@ function SignedIn({ email }: { email: string }) {
         </AppText>
         <AppText variant="heading">{email}</AppText>
       </View>
+      <View style={styles.titles}>
+        <AppText variant="caption" tone="secondary">
+          Backup
+        </AppText>
+        <AppText>
+          {sync.syncing ? 'Sincronizando…' : formatLastSync(sync.lastSyncedAt, now)}
+        </AppText>
+        {sync.error ? <AppText tone="accent">{sync.error}</AppText> : null}
+      </View>
+      <Button
+        label="Sincronizar agora"
+        onPress={() => void cloudSync.sync()}
+        loading={sync.syncing}
+        disabled={sync.syncing}
+      />
       <Button variant="secondary" label="Sair da conta" onPress={confirmSignOut} />
     </View>
   );
+}
+
+/** The current time, refreshed every 30 seconds for relative times. */
+function useClock(): number {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
 }
 
 function SignInForm() {

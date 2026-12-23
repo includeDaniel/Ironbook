@@ -156,6 +156,8 @@ flowchart LR
 
 Foreign keys are enforced (`PRAGMA foreign_keys = ON`). Deleting an `activity` cascades to its session, exercises and sets. Deleting a `routine` (hard delete) sets `strength_session.routine_id` to null.
 
+Any edit that should reach the cloud backup must bump `updated_at`. `sync_state` is local bookkeeping for the backup (one row per synced table) and is not part of the diagram; see [Cloud backup](./cloud-backup.md).
+
 ## Migrations
 
 1. Change the schema in `src/db/schema/`.
