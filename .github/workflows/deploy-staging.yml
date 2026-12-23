@@ -24,6 +24,10 @@ jobs:
     timeout-minutes: 20
     environment:
       name: staging
+    env:
+      # Public Supabase settings, inlined into the bundle (repository variables).
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
