@@ -17,6 +17,7 @@ describe('seedExerciseLibrary', () => {
     expect(seedExercises).toHaveLength(100);
     expect(all).toHaveLength(100);
     expect(all.every((exercise) => exercise.images.length > 0)).toBe(true);
+    expect(all.every((exercise) => exercise.id === `fedb:${exercise.sourceId}`)).toBe(true);
   });
 
   it('ships step-by-step instructions in Portuguese', () => {
